@@ -11,7 +11,8 @@
   // Never infer access from this flag: the regular Supabase Auth and Manager RPC
   // authorization checks still run, and the secret is never part of a build.
   const ccTestPinLogin_=cfg.DATA_MODE==='supabase'
-    && cfg.SUPABASE_URL==='https://szzoubvhlwnojtzqjebc.supabase.co';
+    && cfg.TEST_PIN_LOGIN===true
+    && /test/i.test(String(cfg.BUILD||''));
 
   const AREAS={
     mass:{label:'Tömegsport',glyph:'△',modules:[
