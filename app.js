@@ -7,6 +7,12 @@
     BUILD:'manager-r1-ui1-9k-score-v1-2026-10-08',DATA_MODE:'supabase',SUPABASE_URL:'',SUPABASE_PUBLISHABLE_KEY:'',DEFAULT_SEASON:'2026/27',DEFAULT_AREA:'competition'
   },...(window.CC_MANAGER_CONFIG||{})});
 
+  // Permanent TEST credential login only for the separate TEST Supabase project.
+  // Never infer access from this flag: the regular Supabase Auth and Manager RPC
+  // authorization checks still run, and the secret is never part of a build.
+  const ccTestPinLogin_=cfg.DATA_MODE==='supabase'
+    && cfg.SUPABASE_URL==='https://szzoubvhlwnojtzqjebc.supabase.co';
+
   const AREAS={
     mass:{label:'Tömegsport',glyph:'△',modules:[
       ['trainings','Edzések','◇'],['athletes','Sportolók','○'],['guests','Vendégek','○'],['passes','BEAC import','▤'],['calendar','Naptár','□'],['archive','Archívum','⌁']
@@ -215,7 +221,16 @@
   }
   function mainSection_(){return state.module==='calendar'?'calendar':state.module==='planning'?'planning':state.module==='finance'?'finance':state.module==='settings'?'settings':state.area}
 
-  function showLogin(step){const o=$('#loginOverlay');if(!o)return;o.classList.remove('hidden');['loginLoadingStep','loginEmailStep','loginCodeStep'].forEach(id=>$('#'+id)?.classList.toggle('hidden',id!==step));if(step==='loginEmailStep')setTimeout(()=>$('#loginEmail')?.focus(),20);if(step==='loginCodeStep')setTimeout(()=>$('#loginCode')?.focus(),20)}
+  function showLogin(step){
+    const o=$('#loginOverlay');if(!o)return;
+    o.classList.remove('hidden');
+    ['loginLoadingStep','loginEmailStep','loginCodeStep'].forEach(id=>$('#'+id)?.classList.toggle('hidden',id!==step));
+    $('#loginPinField')?.classList.toggle('hidden',!ccTestPinLogin_);
+    const send=$('#requestCodeBtn');
+    if(send)send.textContent=ccTestPinLogin_?'Belépés TEST PIN-nel':'Kód kérése';
+    if(step==='loginEmailStep')setTimeout(()=>$('#loginEmail')?.focus(),20);
+    if(step==='loginCodeStep')setTimeout(()=>$('#loginCode')?.focus(),20);
+  }
   function hideLogin(){$('#loginOverlay')?.classList.add('hidden')}
   function loginMessage(id,msg,error=false){const el=$(id);if(!el)return;el.textContent=msg||'';el.classList.toggle('error',!!error)}
   function managerOtp_(value){return text(value).replace(/\D/g,'').slice(0,10)}
@@ -227,6 +242,33 @@
   async function requestCode(){
     const email=text($('#loginEmail')?.value).toLowerCase();
     if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){loginMessage('#loginMsg','Adj meg egy érvényes email címet.',true);return}
+    if(ccTestPinLogin_){
+      const pin=text($('#loginPin')?.value);
+      if(!/^\d{10,16}$/.test(pin)){
+        loginMessage('#loginMsg','TEST belépéshez 10–16 számjegyű, előre beállított PIN szükséges.',true);
+        return;
+      }
+      const button=$('#requestCodeBtn');
+      if(button)button.disabled=true;
+      try{
+        loginMessage('#loginMsg','TEST PIN ellenőrzése…');
+        const {data,error}=await state.supabase.auth.signInWithPassword({email,password:pin});
+        if(error)throw error;
+        state.session=data?.session||null;
+        if(!state.session)throw new Error('Nem érkezett TEST munkamenet.');
+        try{await loadLiveData();}
+        catch(e){
+          await state.supabase.auth.signOut({scope:'local'});
+          state.session=null;
+          throw e;
+        }
+        $('#loginPin').value='';
+        hideLogin();
+      }catch(err){
+        loginMessage('#loginMsg','Sikertelen TEST belépés. Ellenőrizd az e-mail-címet, a PIN-t és a Manager-hozzáférést.',true);
+      }finally{if(button)button.disabled=false}
+      return;
+    }
     const b=$('#requestCodeBtn');if(b)b.disabled=true;
     try{
       loginMessage('#loginMsg','Kód küldése…');
