@@ -8,7 +8,9 @@ const config=fs.readFileSync('config.js','utf8');
 
 test('TEST PIN sign-in is only enabled when the configured URL is the dedicated TEST Supabase',()=>{
   assert.match(app,/ccTestPinLogin_=cfg\.DATA_MODE==='supabase'/);
-  assert.match(app,/cfg\.SUPABASE_URL==='https:\/\/szzoubvhlwnojtzqjebc\.supabase\.co'/);
+  assert.match(app,/cfg\.TEST_PIN_LOGIN===true/);
+  assert.match(app,/\/test\/i\.test\(String\(cfg\.BUILD\|\|''\)\)/);
+  assert.doesNotMatch(app,/szzoubvhlwnojtzqjebc\.supabase\.co/);
   assert.match(config,/snqsxlyhontaepembaic/);
   assert.doesNotMatch(config,/TEST_PIN_SECRET|TEST_MANAGER_PIN/);
 });
