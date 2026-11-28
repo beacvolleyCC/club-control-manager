@@ -228,7 +228,10 @@
     $('#loginPinField')?.classList.toggle('hidden',!ccTestPinLogin_);
     const send=$('#requestCodeBtn');
     if(send)send.textContent=ccTestPinLogin_?'Belépés TEST PIN-nel':'Kód kérése';
-    if(step==='loginEmailStep')setTimeout(()=>$('#loginEmail')?.focus(),20);
+    if(step==='loginEmailStep'){
+      if(ccTestPinLogin_&&!$('#loginEmail')?.value){try{$('#loginEmail').value=localStorage.getItem('cc-manager-test-remembered-email')||''}catch(_){}}
+      setTimeout(()=>((ccTestPinLogin_&&$('#loginEmail')?.value)?$('#loginPin'):$('#loginEmail'))?.focus(),20);
+    }
     if(step==='loginCodeStep')setTimeout(()=>$('#loginCode')?.focus(),20);
   }
   function hideLogin(){$('#loginOverlay')?.classList.add('hidden')}
@@ -262,6 +265,7 @@
           state.session=null;
           throw e;
         }
+        try{localStorage.setItem('cc-manager-test-remembered-email',email)}catch(_){/* optional convenience only; never store the PIN */}
         $('#loginPin').value='';
         hideLogin();
       }catch(err){
@@ -4768,7 +4772,7 @@ async function ccMassAthleteHistoryLoad_(id){
     $('#refreshBtn')?.addEventListener('click',refresh);$('#managerMenuBtn')?.addEventListener('click',()=>ccOpenDialogStable_($('#accountDialog')));$('#accountDialogClose')?.addEventListener('click',()=>$('#accountDialog')?.close());$('#accountDialog')?.addEventListener('click',e=>{if(e.target===$('#accountDialog'))$('#accountDialog').close()});
     $('#logoutBtn')?.addEventListener('click',async()=>{if(state.supabase)await state.supabase.auth.signOut({scope:'local'});location.reload()});
     $('#entityDialogClose')?.addEventListener('click',()=>$('#entityDialog')?.close());$('#entityDialog')?.addEventListener('click',e=>{if(e.target===$('#entityDialog'))$('#entityDialog').close()});$('#entityDialog')?.addEventListener('close',()=>{ensureTopStatus_();if(ccDialogContext_==='player'&&ccPlayerReturnEventId_){const back=ccPlayerReturnEventId_;ccPlayerReturnEventId_='';ccDialogContext_='';setTimeout(()=>openEventDetail(back),0)}else{ccDialogContext_=''}});
-    $('#requestCodeBtn')?.addEventListener('click',requestCode);$('#verifyCodeBtn')?.addEventListener('click',verifyCode);$('#resendCodeBtn')?.addEventListener('click',resendCode);$('#changeEmailBtn')?.addEventListener('click',()=>{state.pendingEmail='';loginMessage('#loginMsg','');showLogin('loginEmailStep')});$('#loginEmail')?.addEventListener('keydown',e=>{if(e.key==='Enter')requestCode()});$('#loginCode')?.addEventListener('keydown',e=>{if(e.key==='Enter')verifyCode()});$('#loginCode')?.addEventListener('input',e=>{e.target.value=managerOtp_(e.target.value)});
+    $('#requestCodeBtn')?.addEventListener('click',requestCode);$('#verifyCodeBtn')?.addEventListener('click',verifyCode);$('#resendCodeBtn')?.addEventListener('click',resendCode);$('#changeEmailBtn')?.addEventListener('click',()=>{state.pendingEmail='';loginMessage('#loginMsg','');showLogin('loginEmailStep')});$('#loginEmail')?.addEventListener('keydown',e=>{if(e.key==='Enter')requestCode()});$('#loginPin')?.addEventListener('keydown',e=>{if(e.key==='Enter'&&ccTestPinLogin_)requestCode()});$('#loginCode')?.addEventListener('keydown',e=>{if(e.key==='Enter')verifyCode()});$('#loginCode')?.addEventListener('input',e=>{e.target.value=managerOtp_(e.target.value)});
     window.addEventListener('popstate',()=>{ccAdvanceRouteGeneration_();resolveInitialRoute();renderChrome();renderView()});
     window.addEventListener('pageshow',()=>requestAnimationFrame(ccForceRootHorizontalZero_));
     window.addEventListener('resize',()=>requestAnimationFrame(ccForceRootHorizontalZero_),{passive:true});
