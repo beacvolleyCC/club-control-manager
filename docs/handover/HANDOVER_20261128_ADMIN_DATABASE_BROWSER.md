@@ -13,7 +13,7 @@ A Manager Beállítások → **Adatbázis** fülében a globális admin Excel-sz
 ## Környezet és ellenőrzés
 - **TEST** Supabase: `szzoubvhlwnojtzqjebc`. Migráció: `cc_admin_database_explorer_test_20261128` sikeres.
 - A két új RPC `anon EXECUTE=false`, `authenticated EXECUTE=true`. SQL konzolból auth nélkül a katalógushívás `MANAGER_AUTH_REQUIRED` hibával elutasított (várt negatív teszt).
-- Szintaktikai, jogosultsági és mock-adatokkal futó megjelenítési regresszió: `tests/admin-database-explorer.test.cjs`, workflow: `.github/workflows/cc-admin-database-explorer-qa.yml`. Az automatikus CI és valódi bejelentkezett TEST UI E2E végső eredményét a PR-ben kell ellenőrizni.
+- Szintaktikai, jogosultsági és mock-adatokkal futó megjelenítési regresszió: `tests/admin-database-explorer.test.cjs`, workflow: `.github/workflows/cc-admin-database-explorer-qa.yml`. GitHub PR #106, head `efb8a9bd08ee987f674d2a79f013497f1c4892b0`: 10/10 workflow PASS, köztük `Admin database explorer TEST QA` (Node szintaxis, SQL-jogosultság-, biztonsági szerződés és mockolt RPC HTML megjelenítés). Valódi, bejelentkezett TEST UI E2E továbbra is hiányzik.
 - **LIVE DB és LIVE Manager nem módosult.** A main automatikusan éles lehet, ezért kizárólag TEST-siker, admin és nem admin session, 403/200, szűrő/CSV/mobil E2E után jöhet külön release-engedéllyel merge, amely előtt LIVE DB migráció készítendő.
 - Rollback: csak TEST-en a `DROP FUNCTION IF EXISTS public.cc_admin_db_rows_v1(text,text,boolean,jsonb,integer,integer); DROP FUNCTION IF EXISTS public.cc_admin_db_catalog_v1();` (felületi appkód külön git revert). Nem érint meglévő adatokat, sem új táblát vagy RLS szabályt.
 
