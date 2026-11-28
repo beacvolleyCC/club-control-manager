@@ -1,3 +1,11 @@
+# Club Control — 2026-11-28 TEST Manager belépés: Magic Link helyett e-mail PIN (sablon előkészítve)
+
+**Hibaforrás:** a Manager és V2 TEST belépés már OTP kódot ellenőriz, de a TEST Supabase Auth Magic Link sablonja egy kattintható belépési linket küld. **Kódban elkészült:** `auth/templates/TEST_MAGIC_LINK_OTP.html`, opcionális `auth/templates/TEST_CONFIRM_SIGNUP_OTP.html`, valamint `tests/test-auth-email-otp-template.test.cjs` és CI bekötés. Részletek: [HANDOVER_20261128_TEST_EMAIL_OTP](docs/handover/HANDOVER_20261128_TEST_EMAIL_OTP.md).
+
+**Blokkoló:** a csatlakoztatott Supabase eszköz nem támogatja az Auth e-mail-sablon beállítását. A TEST Dashboard Authentication → Email Templates → Magic Link részében `{{ .Token }}` változót tartalmazó sablonra kell állítani az e-mailt, hogy ténylegesen PIN érkezzen. **Nem állítjuk, hogy a levél már számkódot küld. LIVE változatlan.**
+
+---
+
 # Club Control — 2026-11-28 Admin Adatbázis böngésző (TEST-only fejlesztés)
 
 **Új feature:** a Manager Beállítások → Adatbázis Excel-szerű, csak olvasó, globális adminnak látható fülének kódja a `feature/admin-database-explorer-20261128` ágon. Részletes handover: [HANDOVER_20261128_ADMIN_DATABASE_BROWSER](docs/handover/HANDOVER_20261128_ADMIN_DATABASE_BROWSER.md). 10 biztonságosan vetített klubadat-tábla, oszlopválasztás, rendezés, többfeltételes szerveroldali szűrés, keresés, lapozás, aktuális oldal CSV. TEST SQL migráció sikeres; anon RPC tiltott; auth nélküli SQL hívás elutasítva. **LIVE és main kód/adatbázis változatlan.** GitHub PR #106 head `efb8a9bd08ee987f674d2a79f013497f1c4892b0`: 10/10 workflow PASS. Bejelentkezett TEST UI E2E és valódi TEST frontend telepítés hátravan; LIVE még nem kiadható.
