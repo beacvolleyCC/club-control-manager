@@ -29,6 +29,7 @@
         <h1>Belépés</h1>
         <p>Csak engedélyezett Manager-fiókkal lehet belépni.</p>
         <label class="field"><span>Email cím</span><input id="loginEmail" type="email" autocomplete="email" inputmode="email" placeholder="email@pelda.hu"></label>
+        <label class="field hidden" id="loginPinField"><span>TEST PIN (10–16 számjegy)</span><input id="loginPin" type="password" inputmode="numeric" pattern="[0-9]*" minlength="10" maxlength="16" autocomplete="current-password" placeholder="Állandó TEST belépőkód"></label>
         <button class="button primary full" id="requestCodeBtn" type="button">Kód kérése</button>
         <div class="form-message" id="loginMsg" aria-live="polite"></div>
       </div>
