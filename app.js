@@ -248,8 +248,8 @@
     if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){loginMessage('#loginMsg','Adj meg egy érvényes email címet.',true);return}
     if(ccTestPinLogin_){
       const pin=text($('#loginPin')?.value);
-      if(!/^\d{10,16}$/.test(pin)){
-        loginMessage('#loginMsg','TEST belépéshez 10–16 számjegyű, előre beállított PIN szükséges.',true);
+      if(!/^\d{6}$/.test(pin)){
+        loginMessage('#loginMsg','TEST belépéshez pontosan 6 számjegyű, előre beállított PIN szükséges.',true);
         return;
       }
       const button=$('#requestCodeBtn');
