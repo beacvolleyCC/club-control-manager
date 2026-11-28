@@ -5,6 +5,7 @@ const test=require('node:test');
 const magic=fs.readFileSync('auth/templates/TEST_MAGIC_LINK_OTP.html','utf8');
 const confirm=fs.readFileSync('auth/templates/TEST_CONFIRM_SIGNUP_OTP.html','utf8');
 const manager=fs.readFileSync('app.js','utf8');
+const index=fs.readFileSync('index.html','utf8');
 
 test('TEST email templates show an OTP code instead of login hyperlinks',()=>{
   for(const [name,content] of [['Magic Link',magic],['Confirmation',confirm]]){
@@ -19,5 +20,5 @@ test('TEST email templates show an OTP code instead of login hyperlinks',()=>{
 test('Manager login verifies the typed email token via Supabase Auth',()=>{
   assert.match(manager,/auth\.verifyOtp\(\{email:state\.pendingEmail,token,type:'email'\}\)/);
   assert.match(manager,/auth\.signInWithOtp\(\{email,options:/);
-  assert.match(manager,/id="loginCode"/);
+  assert.match(index,/id="loginCode"/);
 });
