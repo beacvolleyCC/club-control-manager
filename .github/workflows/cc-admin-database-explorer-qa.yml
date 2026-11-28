@@ -10,6 +10,7 @@ on:
       - tests/admin-database-explorer.test.cjs
       - tests/test-auth-email-otp-template.test.cjs
       - tests/test-manager-pin-login.test.cjs
+      - scripts/build-manager-test-pin.cjs
       - auth/templates/TEST_MAGIC_LINK_OTP.html
       - auth/templates/TEST_CONFIRM_SIGNUP_OTP.html
       - .github/workflows/cc-admin-database-explorer-qa.yml
@@ -28,3 +29,12 @@ jobs:
       - run: node --check app.js
       - run: node --check admin-database-explorer.js
       - run: node --test tests/admin-database-explorer.test.cjs tests/test-auth-email-otp-template.test.cjs tests/test-manager-pin-login.test.cjs
+      - name: Produce isolated TEST Manager PIN artifact
+        run: node scripts/build-manager-test-pin.cjs
+      - name: Upload safe TEST build for separate deployment (not LIVE)
+        uses: actions/upload-artifact@v4
+        with:
+          name: club-control-manager-test-pin-NO-DEPLOY
+          path: dist-test-pin/
+          retention-days: 7
+          if-no-files-found: error
