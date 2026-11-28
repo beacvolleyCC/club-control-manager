@@ -1,0 +1,26 @@
+name: Admin database explorer TEST QA
+on:
+  pull_request:
+    paths:
+      - app.js
+      - index.html
+      - admin-database-explorer.js
+      - styles.css
+      - sql/cc_admin_database_explorer_v1_20261128.sql
+      - tests/admin-database-explorer.test.cjs
+      - .github/workflows/cc-admin-database-explorer-qa.yml
+  push:
+    branches:
+      - feature/admin-database-explorer-20261128
+  workflow_dispatch:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check app.js
+      - run: node --check admin-database-explorer.js
+      - run: node --test tests/admin-database-explorer.test.cjs
