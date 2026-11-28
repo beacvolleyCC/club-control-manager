@@ -1,3 +1,9 @@
+# Club Control — 2026-11-28 TEST Manager SMTP nélküli állandó PIN belépés (QA kész, nem telepített)
+
+**Új terv és kód:** TEST Manager email+10–16 számjegyű állandó PIN-nel, a meglévő Supabase Auth `signInWithPassword` és Manager jogosultsági ellenőrzés használatával. Csak explicit TEST config kapcsolhatja be, LIVE OTP változatlan. A TEST csomag automatikusan előáll, de nem deployol; nincs új SMTP vagy vendég-PIN backend. TEST adatbázisban 1 megerősített Auth felhasználóhoz már van jelszó, de az ismeretlen jelszó/PIN módosítása Auth admin beállítást igényel. Kódcommit `5212b9c17fb76b54fdac1d1dbd9a17fcca3193ac`: 10/10 CI sikeres; bejelentkezett TEST E2E hátra van. Részletek: [HANDOVER_20261128_TEST_PIN_LOGIN](docs/handover/HANDOVER_20261128_TEST_PIN_LOGIN.md). LIVE adat/kód változatlan.
+
+---
+
 # Club Control — 2026-11-28 TEST Manager belépés: Magic Link helyett e-mail PIN (sablon előkészítve)
 
 **Hibaforrás:** a Manager és V2 TEST belépés már OTP kódot ellenőriz, de a TEST Supabase Auth Magic Link sablonja egy kattintható belépési linket küld. **Kódban elkészült:** `auth/templates/TEST_MAGIC_LINK_OTP.html`, opcionális `auth/templates/TEST_CONFIRM_SIGNUP_OTP.html`, valamint `tests/test-auth-email-otp-template.test.cjs` és CI bekötés. Részletek: [HANDOVER_20261128_TEST_EMAIL_OTP](docs/handover/HANDOVER_20261128_TEST_EMAIL_OTP.md).
