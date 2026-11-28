@@ -9,6 +9,7 @@ on:
       - sql/cc_admin_database_explorer_v1_20261128.sql
       - tests/admin-database-explorer.test.cjs
       - tests/test-auth-email-otp-template.test.cjs
+      - tests/test-manager-pin-login.test.cjs
       - auth/templates/TEST_MAGIC_LINK_OTP.html
       - auth/templates/TEST_CONFIRM_SIGNUP_OTP.html
       - .github/workflows/cc-admin-database-explorer-qa.yml
@@ -26,4 +27,4 @@ jobs:
           node-version: '22'
       - run: node --check app.js
       - run: node --check admin-database-explorer.js
-      - run: node --test tests/admin-database-explorer.test.cjs tests/test-auth-email-otp-template.test.cjs
+      - run: node --test tests/admin-database-explorer.test.cjs tests/test-auth-email-otp-template.test.cjs tests/test-manager-pin-login.test.cjs
