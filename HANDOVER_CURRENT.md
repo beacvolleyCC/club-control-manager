@@ -1,3 +1,9 @@
+# Club Control — 2026-11-28 Admin Adatbázis böngésző (TEST-only fejlesztés)
+
+**Új feature:** a Manager Beállítások → Adatbázis Excel-szerű, csak olvasó, globális adminnak látható fülének kódja a `feature/admin-database-explorer-20261128` ágon. Részletes handover: [HANDOVER_20261128_ADMIN_DATABASE_BROWSER](docs/handover/HANDOVER_20261128_ADMIN_DATABASE_BROWSER.md). 10 biztonságosan vetített klubadat-tábla, oszlopválasztás, rendezés, többfeltételes szerveroldali szűrés, keresés, lapozás, aktuális oldal CSV. TEST SQL migráció sikeres; anon RPC tiltott; auth nélküli SQL hívás elutasítva. **LIVE és main kód/adatbázis változatlan.** Authenticated TEST E2E és CI ellenőrzés hátravan, nem kiadható.
+
+---
+
 # Club Control – 2026-11-23 LIVE vendégintegráció: DB + Manager main kiadva, publikus deploy ellenőrzendő
 
 **Feladat:** a vendég a Versenysport → Edzések névsorában és létszámában, az Áttekintés jelenléti mátrixának legvégén szerepeljen; a Managerből vendégprofil (név, e-mail, poszt, csapat-hozzáférés, PIN reset, aktív státusz) szerkeszthető legyen.
