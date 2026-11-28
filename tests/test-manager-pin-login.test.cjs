@@ -16,12 +16,13 @@ test('TEST PIN sign-in is only enabled when the configured URL is the dedicated 
 });
 test('TEST PIN authenticates through Supabase Auth and then the original Manager bootstrap',()=>{
   assert.match(app,/auth\.signInWithPassword\(\{email,password:pin\}\)/);
-  assert.match(app,/if\(!\/\^\\d\{10,16\}\$\/\.test\(pin\)\)/);
+  assert.match(app,/if\(!\/\^\\d\{6\}\$\/\.test\(pin\)\)/);
   assert.match(app,/state\.session=data\?\.session/);
   assert.match(app,/try\{await loadLiveData\(\);\}/);
   assert.match(app,/auth\.signOut\(\{scope:'local'\}\)/);
   assert.match(html,/id="loginPinField"/);
   assert.match(html,/id="loginPin" type="password"/);
+  assert.match(html,/minlength="6" maxlength="6"/);
 });
 test('LIVE still uses original OTP flow, no static PIN and no secret in localStorage',()=>{
   assert.match(app,/auth\.signInWithOtp\(\{email,options:/);
