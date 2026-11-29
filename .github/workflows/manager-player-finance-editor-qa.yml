@@ -4,6 +4,7 @@ on:
     paths:
       - app.js
       - sql/20261129_player_finance_editor_scoped_v1.sql
+      - sql/20261129_player_finance_competition_pass_refresh_v1.sql
       - tests/player-finance-editor.test.cjs
       - .github/workflows/manager-player-finance-editor-qa.yml
   push:
