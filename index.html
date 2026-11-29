@@ -29,6 +29,7 @@
         <h1>Belépés</h1>
         <p>Csak engedélyezett Manager-fiókkal lehet belépni.</p>
         <label class="field"><span>Email cím</span><input id="loginEmail" type="email" autocomplete="email" inputmode="email" placeholder="email@pelda.hu"></label>
+        <label class="field hidden" id="loginPinField"><span>TEST PIN (6 számjegy)</span><input id="loginPin" type="password" inputmode="numeric" pattern="[0-9]*" minlength="6" maxlength="6" autocomplete="current-password" placeholder="Állandó TEST belépőkód"></label>
         <button class="button primary full" id="requestCodeBtn" type="button">Kód kérése</button>
         <div class="form-message" id="loginMsg" aria-live="polite"></div>
       </div>
@@ -112,6 +113,7 @@
   <script src="./scoreboard.js"></script>
   <script src="./rotations.js?v=20261027-r2"></script>
   <script src="./match-rotations.js?v=20261028-m10"></script>
+  <script src="./admin-database-explorer.js?v=20261128-v1"></script>
   <script src="./app.js?v=20261116-neutral-form-v1"></script>
 </body>
 </html>

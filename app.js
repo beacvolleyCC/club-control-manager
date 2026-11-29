@@ -7,6 +7,13 @@
     BUILD:'manager-r1-ui1-9k-score-v1-2026-10-08',DATA_MODE:'supabase',SUPABASE_URL:'',SUPABASE_PUBLISHABLE_KEY:'',DEFAULT_SEASON:'2026/27',DEFAULT_AREA:'competition'
   },...(window.CC_MANAGER_CONFIG||{})});
 
+  // Permanent TEST credential login only for the separate TEST Supabase project.
+  // Never infer access from this flag: the regular Supabase Auth and Manager RPC
+  // authorization checks still run, and the secret is never part of a build.
+  const ccTestPinLogin_=cfg.DATA_MODE==='supabase'
+    && cfg.TEST_PIN_LOGIN===true
+    && /test/i.test(String(cfg.BUILD||''));
+
   const AREAS={
     mass:{label:'Tömegsport',glyph:'△',modules:[
       ['trainings','Edzések','◇'],['athletes','Sportolók','○'],['guests','Vendégek','○'],['passes','BEAC import','▤'],['calendar','Naptár','□'],['archive','Archívum','⌁']
@@ -26,7 +33,7 @@
   ];
 
   const state={
-    debugAllowed:false,debugPreviewOn:false,debugPreviewStatus:'unknown',guestProfiles:[],guestEditId:'',guestLastPin:'',guestLoadError:'',
+    debugAllowed:false,debugPreviewOn:false,debugPreviewStatus:'unknown',guestProfiles:[],guestEditId:'',guestLastPin:'',guestLoadError:'',settingsTab:'admin',
     mode:String(cfg.DATA_MODE||'demo').toLowerCase(),supabase:null,session:null,manager:null,permissions:[],teams:[],players:[],events:[],calendarEvents:[],activityEvents:[],massTrainings:[],massCalendarEvents:[],massArchiveEvents:[],massAthletes:[],massPasses:[],massLoadError:'',massDetailCache:new Map(),massDetailUi:new Map(),admins:[],adminTeams:[],adminsLoadError:'',adminEditId:'',adminBusy:false,overview:null,rsvpMatrix:{events:[],players:[],responses:[]},cardRsvpMatrix:{events:[],players:[],responses:[]},eventRosterCache:new Map(),matrixFilterOpen:false,eventFiltersOpen:false,calendarFiltersOpen:false,matrixFilters:{team:'',period:'14',kind:'ALL',status:'ALL',from:'',to:''},
     area:['mass','competition'].includes(cfg.DEFAULT_AREA)?cfg.DEFAULT_AREA:'competition',module:'overview',calendarMode:'week',calendarAnchor:new Date(),calendarTeam:'',calendarType:'',calendarScope:'COMPETITION',massCalendarLevel:'',massCalendarSession:'',massAthleteSearch:'',massAthleteLevel:'',massAthleteStatus:'',massPassSearch:'',massPassMonth:'',playerTeam:'',playerSearch:'',playerMedical:'all',playerSort:(()=>{try{return localStorage.getItem('cc-manager-player-sort')||'name'}catch(_){return'name'}})(),playerSortDir:(()=>{try{return localStorage.getItem('cc-manager-player-sort-dir')||'asc'}catch(_){return'asc'}})(),playerListMode:(()=>{try{return localStorage.getItem('cc-manager-player-list-mode')==='grouped'?'grouped':'all'}catch(_){return'all'}})(),playerFiltersOpen:false,massAthleteFiltersOpen:false,massPassFiltersOpen:false,massCalendarFiltersOpen:false,massTrainingFiltersOpen:false,massTrainingPeriod:'upcoming',massTrainingPastSort:'newest',massTrainingDate:'',massAthleteMonth:'',massAthletePass:'all',massAthleteFirst:'all',teamFiltersOpen:false,eventTeam:'',eventPeriod:'upcoming',eventPastSort:'newest',overviewTeam:'',selectedTeam:'',selectedPlayer:'',pendingEmail:'',loading:false,massActionBusy:'',massAttendanceBusy:new Set(),notificationRecipients:[],notificationHistory:[],notificationSelectedPlayerId:'',notificationSearch:'',notificationBusy:false,notificationLoadError:'',competitionSyncStatus:null,competitionSyncBusy:false,competitionResults:[],competitionStandings:[],competitionDataError:'',managerStandingsContext:(()=>{try{return localStorage.getItem('cc-manager-standings-context')||''}catch(_){return''}})(),managerStandingsTeam:(()=>{try{return localStorage.getItem('cc-manager-standings-team')||'all'}catch(_){return'all'}})(),managerStandingsMatchScope:(()=>{try{return localStorage.getItem('cc-manager-standings-match-scope')==='beac'?'beac':'all'}catch(_){return'all'}})(),managerLeagueInsights:{key:'',loading:false,loaded:false,error:'',data:null},financeTab:'competition',financeTeam:'',financeData:null,financeAudit:[],financeSettings:null,financeSettingsTeam:'',financePassCatalog:[],financePassCatalogLoaded:false,financePassSearch:'',financePassType:'',financePassLevel:'',financePassTeam:'',financePassMonth:'',financePassStatus:'',financeCompetitionSearch:'',financeCompetitionMonth:'',financeCompetitionStatus:'',financeCompetitionType:'',financeCompetitionFiltersOpen:false,financePassFiltersOpen:false,financeLoading:false,teamDetailTab:'grid',teamGridPeriod:(()=>{try{return localStorage.getItem('cc-manager-team-grid-period')==='all'?'all':'upcoming'}catch(_){return'upcoming'}})(),equipmentByTeam:new Map(),equipmentLoading:new Set(),coachAvailability:[],coachAvailabilityBusy:new Set(),managerMedicalAppointments:[],teamFilters:{overview:[],events:[],players:[],teams:[]},teamFilterOpen:{overview:false,events:false,players:false,teams:false},plannerTeam:'',plannerTab:'planner'
   };
@@ -215,7 +222,19 @@
   }
   function mainSection_(){return state.module==='calendar'?'calendar':state.module==='planning'?'planning':state.module==='finance'?'finance':state.module==='settings'?'settings':state.area}
 
-  function showLogin(step){const o=$('#loginOverlay');if(!o)return;o.classList.remove('hidden');['loginLoadingStep','loginEmailStep','loginCodeStep'].forEach(id=>$('#'+id)?.classList.toggle('hidden',id!==step));if(step==='loginEmailStep')setTimeout(()=>$('#loginEmail')?.focus(),20);if(step==='loginCodeStep')setTimeout(()=>$('#loginCode')?.focus(),20)}
+  function showLogin(step){
+    const o=$('#loginOverlay');if(!o)return;
+    o.classList.remove('hidden');
+    ['loginLoadingStep','loginEmailStep','loginCodeStep'].forEach(id=>$('#'+id)?.classList.toggle('hidden',id!==step));
+    $('#loginPinField')?.classList.toggle('hidden',!ccTestPinLogin_);
+    const send=$('#requestCodeBtn');
+    if(send)send.textContent=ccTestPinLogin_?'Belépés TEST PIN-nel':'Kód kérése';
+    if(step==='loginEmailStep'){
+      if(ccTestPinLogin_&&!$('#loginEmail')?.value){try{$('#loginEmail').value=localStorage.getItem('cc-manager-test-remembered-email')||''}catch(_){}}
+      setTimeout(()=>((ccTestPinLogin_&&$('#loginEmail')?.value)?$('#loginPin'):$('#loginEmail'))?.focus(),20);
+    }
+    if(step==='loginCodeStep')setTimeout(()=>$('#loginCode')?.focus(),20);
+  }
   function hideLogin(){$('#loginOverlay')?.classList.add('hidden')}
   function loginMessage(id,msg,error=false){const el=$(id);if(!el)return;el.textContent=msg||'';el.classList.toggle('error',!!error)}
   function managerOtp_(value){return text(value).replace(/\D/g,'').slice(0,10)}
@@ -227,6 +246,34 @@
   async function requestCode(){
     const email=text($('#loginEmail')?.value).toLowerCase();
     if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){loginMessage('#loginMsg','Adj meg egy érvényes email címet.',true);return}
+    if(ccTestPinLogin_){
+      const pin=text($('#loginPin')?.value);
+      if(!/^\d{6}$/.test(pin)){
+        loginMessage('#loginMsg','TEST belépéshez pontosan 6 számjegyű, előre beállított PIN szükséges.',true);
+        return;
+      }
+      const button=$('#requestCodeBtn');
+      if(button)button.disabled=true;
+      try{
+        loginMessage('#loginMsg','TEST PIN ellenőrzése…');
+        const {data,error}=await state.supabase.auth.signInWithPassword({email,password:pin});
+        if(error)throw error;
+        state.session=data?.session||null;
+        if(!state.session)throw new Error('Nem érkezett TEST munkamenet.');
+        try{await loadLiveData();}
+        catch(e){
+          await state.supabase.auth.signOut({scope:'local'});
+          state.session=null;
+          throw e;
+        }
+        try{localStorage.setItem('cc-manager-test-remembered-email',email)}catch(_){/* optional convenience only; never store the PIN */}
+        $('#loginPin').value='';
+        hideLogin();
+      }catch(err){
+        loginMessage('#loginMsg','Sikertelen TEST belépés. Ellenőrizd az e-mail-címet, a PIN-t és a Manager-hozzáférést.',true);
+      }finally{if(button)button.disabled=false}
+      return;
+    }
     const b=$('#requestCodeBtn');if(b)b.disabled=true;
     try{
       loginMessage('#loginMsg','Kód küldése…');
@@ -4690,7 +4737,33 @@ async function ccMassAthleteHistoryLoad_(id){
     }));
   }
 
-  function renderSettings(){if(!ccSectionIs_('settings'))return;const canManage=canAction('settings','edit');$('#viewContent').innerHTML=`<div class="page-intro"><div><h2>Beállítások</h2><p>Megjelenés, Manager-fiókok és jogosultságok.</p></div><span class="read-only-badge ${canManage?'write-enabled':''}">${canManage?'ADMIN WRITE':'VIEW'}</span></div><div class="settings-layout"><article class="panel"><div class="setting-row"><div><strong>Megjelenés</strong><small>Világos / sötét téma ezen az eszközön.</small></div><button class="button quiet" id="themeToggle" type="button">Téma váltása</button></div><div class="setting-row"><div><strong>Manager build</strong><small>${esc(FRONTEND_BUILD)}</small></div><span class="status-pill ok">R1 UI1.9K</span></div><div class="setting-row"><div><strong>Rendszer és integrációk</strong><small>Adatkapcsolat: ${configured()?'aktív':'nincs konfigurálva'} · Player értesítések: közös backend infrastruktúra</small></div><span class="status-pill ${configured()?'ok':'warn'}">${configured()?'AKTÍV':'ELLENŐRIZD'}</span></div><div class="setting-row"><div><strong>Edzéstervezés</strong><small>A régi Manager szerkezete aktív; a részletes edzésterv-szerkesztő külön következő kör.</small></div><span class="status-pill">STRUKTÚRA KÉSZ</span></div></article>${ccManagerDebugPreviewHtml_()}${canManage?`<article class="panel admin-panel"><div class="panel-head"><div><h3>Adminok és jogosultságok</h3><p>Manager hozzáférés e-mail alapján, modul- és csapatscope-pal.</p></div><button class="button primary small" id="adminAddBtn" type="button" ${state.adminsLoadError?'disabled':''}>+ Új admin</button></div><div class="admin-layout"><div>${adminListHtml()}</div><div>${adminEditorHtml()}</div></div></article>`:''}</div>`;$('#themeToggle')?.addEventListener('click',()=>{const dark=document.body.classList.toggle('dark');localStorage.setItem('cc-manager-theme',dark?'dark':'light')});if(canManage)bindAdminEditor();ccManagerBindDebugPreview_()}
+  function ccSettingsTabsHtml_(){
+    if(!canAction('settings','edit'))return '';
+    return '<nav class="cc-db-settings-tabs" aria-label="Rendszer adminisztráció">'
+      +'<button type="button" class="legacy-secondary-tab '+(state.settingsTab!=='database'?'active':'')+'" data-cc-settings-tab="admin">Adminok és beállítások</button>'
+      +'<button type="button" class="legacy-secondary-tab '+(state.settingsTab==='database'?'active':'')+'" data-cc-settings-tab="database">Adatbázis</button>'
+      +'</nav>';
+  }
+  function ccBindSettingsTabs_(){
+    document.querySelectorAll('[data-cc-settings-tab]').forEach(button=>button.addEventListener('click',()=>{
+      if(!canAction('settings','edit'))return;
+      state.settingsTab=button.dataset.ccSettingsTab==='database'?'database':'admin';
+      renderSettings();
+    }));
+  }
+  function renderSettings(){if(!ccSectionIs_('settings'))return;const canManage=canAction('settings','edit');
+    if(state.settingsTab==='database'&&canManage){
+      $('#viewContent').innerHTML=ccSettingsTabsHtml_()+'<section id="ccAdminDbMount" aria-label="Admin adatbázis"></section>';
+      ccBindSettingsTabs_();
+      if(window.CCAdminDbExplorer)window.CCAdminDbExplorer.render({
+        target:$('#ccAdminDbMount'),rpc,
+        isActive:()=>state.module==='settings'&&state.settingsTab==='database'&&canAction('settings','edit')
+      });
+      else $('#ccAdminDbMount').textContent='Az Adatbázis modul nem tölthető be. Frissítsd az alkalmazást.';
+      return;
+    }
+    state.settingsTab='admin';
+    $('#viewContent').innerHTML=ccSettingsTabsHtml_()+`<div class="page-intro"><div><h2>Beállítások</h2><p>Megjelenés, Manager-fiókok és jogosultságok.</p></div><span class="read-only-badge ${canManage?'write-enabled':''}">${canManage?'ADMIN WRITE':'VIEW'}</span></div><div class="settings-layout"><article class="panel"><div class="setting-row"><div><strong>Megjelenés</strong><small>Világos / sötét téma ezen az eszközön.</small></div><button class="button quiet" id="themeToggle" type="button">Téma váltása</button></div><div class="setting-row"><div><strong>Manager build</strong><small>${esc(FRONTEND_BUILD)}</small></div><span class="status-pill ok">R1 UI1.9K</span></div><div class="setting-row"><div><strong>Rendszer és integrációk</strong><small>Adatkapcsolat: ${configured()?'aktív':'nincs konfigurálva'} · Player értesítések: közös backend infrastruktúra</small></div><span class="status-pill ${configured()?'ok':'warn'}">${configured()?'AKTÍV':'ELLENŐRIZD'}</span></div><div class="setting-row"><div><strong>Edzéstervezés</strong><small>A régi Manager szerkezete aktív; a részletes edzésterv-szerkesztő külön következő kör.</small></div><span class="status-pill">STRUKTÚRA KÉSZ</span></div></article>${ccManagerDebugPreviewHtml_()}${canManage?`<article class="panel admin-panel"><div class="panel-head"><div><h3>Adminok és jogosultságok</h3><p>Manager hozzáférés e-mail alapján, modul- és csapatscope-pal.</p></div><button class="button primary small" id="adminAddBtn" type="button" ${state.adminsLoadError?'disabled':''}>+ Új admin</button></div><div class="admin-layout"><div>${adminListHtml()}</div><div>${adminEditorHtml()}</div></div></article>`:''}</div>`;$('#themeToggle')?.addEventListener('click',()=>{const dark=document.body.classList.toggle('dark');localStorage.setItem('cc-manager-theme',dark?'dark':'light')});ccBindSettingsTabs_();if(canManage)bindAdminEditor();ccManagerBindDebugPreview_()}
 
   function renderView(){renderModule();document.title=`${moduleMeta()?.[1]||'Manager'} – Club Control Manager`;ccScheduleTeamSelectorDecorate_();requestAnimationFrame(ccForceRootHorizontalZero_)}
 
@@ -4700,7 +4773,7 @@ async function ccMassAthleteHistoryLoad_(id){
     $('#refreshBtn')?.addEventListener('click',refresh);$('#managerMenuBtn')?.addEventListener('click',()=>ccOpenDialogStable_($('#accountDialog')));$('#accountDialogClose')?.addEventListener('click',()=>$('#accountDialog')?.close());$('#accountDialog')?.addEventListener('click',e=>{if(e.target===$('#accountDialog'))$('#accountDialog').close()});
     $('#logoutBtn')?.addEventListener('click',async()=>{if(state.supabase)await state.supabase.auth.signOut({scope:'local'});location.reload()});
     $('#entityDialogClose')?.addEventListener('click',()=>$('#entityDialog')?.close());$('#entityDialog')?.addEventListener('click',e=>{if(e.target===$('#entityDialog'))$('#entityDialog').close()});$('#entityDialog')?.addEventListener('close',()=>{ensureTopStatus_();if(ccDialogContext_==='player'&&ccPlayerReturnEventId_){const back=ccPlayerReturnEventId_;ccPlayerReturnEventId_='';ccDialogContext_='';setTimeout(()=>openEventDetail(back),0)}else{ccDialogContext_=''}});
-    $('#requestCodeBtn')?.addEventListener('click',requestCode);$('#verifyCodeBtn')?.addEventListener('click',verifyCode);$('#resendCodeBtn')?.addEventListener('click',resendCode);$('#changeEmailBtn')?.addEventListener('click',()=>{state.pendingEmail='';loginMessage('#loginMsg','');showLogin('loginEmailStep')});$('#loginEmail')?.addEventListener('keydown',e=>{if(e.key==='Enter')requestCode()});$('#loginCode')?.addEventListener('keydown',e=>{if(e.key==='Enter')verifyCode()});$('#loginCode')?.addEventListener('input',e=>{e.target.value=managerOtp_(e.target.value)});
+    $('#requestCodeBtn')?.addEventListener('click',requestCode);$('#verifyCodeBtn')?.addEventListener('click',verifyCode);$('#resendCodeBtn')?.addEventListener('click',resendCode);$('#changeEmailBtn')?.addEventListener('click',()=>{state.pendingEmail='';loginMessage('#loginMsg','');showLogin('loginEmailStep')});$('#loginEmail')?.addEventListener('keydown',e=>{if(e.key==='Enter')requestCode()});$('#loginPin')?.addEventListener('keydown',e=>{if(e.key==='Enter'&&ccTestPinLogin_)requestCode()});$('#loginCode')?.addEventListener('keydown',e=>{if(e.key==='Enter')verifyCode()});$('#loginCode')?.addEventListener('input',e=>{e.target.value=managerOtp_(e.target.value)});
     window.addEventListener('popstate',()=>{ccAdvanceRouteGeneration_();resolveInitialRoute();renderChrome();renderView()});
     window.addEventListener('pageshow',()=>requestAnimationFrame(ccForceRootHorizontalZero_));
     window.addEventListener('resize',()=>requestAnimationFrame(ccForceRootHorizontalZero_),{passive:true});
