@@ -1,3 +1,17 @@
+# Club Control — AKTUÁLIS HANDOVER · 2026-11-29 · Manager TEST Worker PIN-belépés
+
+**Tényleges TEST oldal:** https://cc-manager-test-beac.elteroplabda.workers.dev/#mass/trainings — Worker neve `cc-manager-test-beac` (Cloudflare Workers, nem Pages). A felhasználó jelzése alapján a nyilvános TEST oldalon **még a régi e-mailes Magic Link belépés fut**, tehát a PIN-javítás **nincs telepítve**.
+
+**Fejlesztés:** `feature/admin-database-explorer-20261128`, [PR #106](https://github.com/beacvolleyCC/club-control-manager/pull/106) (draft, nem LIVE). A Manager TEST build `signInWithPassword` segítségével a meglévő Supabase Auth felhasználóhoz kötött, pontosan **6 számjegyes állandó TEST PIN**-t kezel; továbbra is szükséges a normál Manager-jogosultság. Élesben a régi e-mailes OTP változatlan. Az izolált TEST csomaghoz `scripts/build-manager-test-pin.cjs`, `wrangler.manager-test-pin.jsonc` és az új `.github/workflows/cc-manager-test-worker-deploy.yml` workflow készült. A pontos TEST Supabase ref `szzoubvhlwnojtzqjebc`; LIVE ref `snqsxlyhontaepembaic`.
+
+**Teszt és blokkoló:** a [GitHub Actions 46204432839](https://github.com/beacvolleyCC/club-control-manager/actions/runs/46204432839) 2026-11-29-én lefuttatta a szintaxis-, PIN-, Admin adatbázis- és környezetelkülönítési teszteket, amelyek sikeresek voltak, de a **Worker deploy nem indult**. A `manager-test` GitHub Environment-ből hiányzik a `CLOUDFLARE_TEST_ACCOUNT_ID` és a `CLOUDFLARE_TEST_API_TOKEN` secret. Az éles TEST URL utóellenőrzése ezért nem futott. Bejelentkezett E2E nincs igazolva.
+
+**Következő lépések:** (1) kizárólag a GitHub `Settings → Environments → manager-test` környezetben megadni a TEST Cloudflare account ID-t és korlátozott API tokent (soha nem chatbe); (2) újraindítani a TEST Worker workflow-t; (3) a workers.dev `config.js` fájlban ellenőrizni a `TEST_PIN_LOGIN:true` flaget és a TEST Supabase URL-t; (4) a meglévő TEST Auth-fiókhoz biztonságosan beállítani az állandó hatjegyű jelszót/PIN-t; (5) működő bejelentkezés és negatív jogosultsági E2E. A régi TEST e-mail OTP sablon módosítása már **nem része a választott megoldásnak**.
+
+**LIVE és rollback:** LIVE frontend/adatbázis/Auth nem módosult. A Workerhez új csomag nem jutott ki. Sikertelen TEST-deploy esetén a korábbi Worker-verziót kell visszaállítani, nem LIVE-ba merge-elni. Részletes átadás: [HANDOVER_20261128_TEST_PIN_LOGIN](docs/handover/HANDOVER_20261128_TEST_PIN_LOGIN.md).
+
+---
+
 # Club Control — 2026-11-28 TEST Manager SMTP nélküli állandó PIN belépés (QA kész, nem telepített)
 
 **Új terv és kód:** TEST Manager email+pontosan 6 számjegyű állandó PIN-nel, a meglévő Supabase Auth `signInWithPassword` és Manager jogosultsági ellenőrzés használatával. Csak explicit TEST config kapcsolhatja be, LIVE OTP változatlan. A TEST csomag automatikusan előáll, de nem deployol; nincs új SMTP vagy vendég-PIN backend. TEST adatbázisban 1 megerősített Auth felhasználóhoz már van jelszó, de az ismeretlen jelszó/PIN módosítása Auth admin beállítást igényel. Kódcommit `5212b9c17fb76b54fdac1d1dbd9a17fcca3193ac`: 10/10 CI sikeres; bejelentkezett TEST E2E hátra van. Részletek: [HANDOVER_20261128_TEST_PIN_LOGIN](docs/handover/HANDOVER_20261128_TEST_PIN_LOGIN.md). LIVE adat/kód változatlan.
