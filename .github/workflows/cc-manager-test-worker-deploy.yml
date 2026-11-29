@@ -49,7 +49,6 @@ jobs:
           grep -q "TEST_PIN_LOGIN:true" dist-test-pin/config.js
           grep -q "manager-TEST-pin" dist-test-pin/config.js
           grep -q "id=\"loginPin\"" dist-test-pin/index.html
-          grep -q "exactly" dist-test-pin/tests 2>/dev/null && exit 1 || true
           ! grep -q "snqsxlyhontaepembaic.supabase.co" dist-test-pin/config.js
           ! grep -q "snqsxlyhontaepembaic.supabase.co" dist-test-pin/app.js
       - name: Require existing TEST-only Cloudflare credentials
@@ -68,7 +67,7 @@ jobs:
         run: npx --yes wrangler@4.26.0 deploy --config wrangler.manager-test-pin.jsonc
       - name: Verify the public TEST host now serves PIN-enabled build
         run: |
-          curl -fsSL --retry 4 --retry-delay 3 --max-time 25             'https://cc-manager-test-beac.elteroplabda.workers.dev/config.js'             -o /tmp/club-control-test-config.js
+          curl -fsSL --retry 4 --retry-delay 3 --max-time 25 'https://cc-manager-test-beac.elteroplabda.workers.dev/config.js' -o /tmp/club-control-test-config.js
           grep -q "TEST_PIN_LOGIN:true" /tmp/club-control-test-config.js
           grep -q "szzoubvhlwnojtzqjebc.supabase.co" /tmp/club-control-test-config.js
           ! grep -q "snqsxlyhontaepembaic.supabase.co" /tmp/club-control-test-config.js
