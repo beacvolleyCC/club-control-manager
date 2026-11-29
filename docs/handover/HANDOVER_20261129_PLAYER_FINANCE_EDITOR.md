@@ -7,6 +7,7 @@ A meglévő Player alkalmazás Profil → Díjak és fizetések részében csak 
 - Manager repo `beacvolleyCC/club-control-manager` branch `feature/player-finance-editor-20261129` draft PR #107.
 - Player repo `beacvolleyCC/player_application` branch `feature/player-finance-editor-20261129` draft PR #39.
 - LIVE Supabase: `snqsxlyhontaepembaic`, TEST: `szzoubvhlwnojtzqjebc`.
+- LIVE migráció is sikeresen alkalmazva: `cc_player_finance_editor_scoped_v1_20261129`; az egyetlen jogosult LIVE fiók a BEAC Férfi Teszt játékos, 3/3 aktív csapat. Az engedélyezett Auth UID-vel mindhárom csapat elérhető, másik fiók hozzáférése üres és 42501 hibát kap a mátrixra. Egyetlen LIVE befizetési rekord sem változott az inicializáláskor.
 - TEST migráció sikeresen alkalmazva: `cc_player_finance_editor_scoped_v1_20261129` és az idempotens biztonsági szigorítás `cc_player_finance_editor_hardening_20261129`. LIVE módosítást külön ellenőrizni.
 - Migráció forrása `sql/20261129_player_finance_editor_scoped_v1.sql`; rollback `sql/rollback_player_finance_editor_v1.sql`.
 
