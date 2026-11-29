@@ -80,7 +80,9 @@ begin
  or p_status is null or p_status not in ('due','paid','waived','prior_paid')
  or p_payment_method is null or p_payment_method not in ('','online','cash','revolut','transfer','other','previous_season')
  or p_season is null or length(p_season)>12
- or coalesce(p_period_key,'') !~ '^([0-9]{4}-(0[1-9]|1[0-2]))?
+ or coalesce(p_period_key,'') !~ '^([0-9]{4}-(0[1-9]|1[0-2]))?$'
+ or (p_amount_huf is not null and (p_amount_huf<0 or p_amount_huf>10000000))
+ or coalesce(length(p_note),0)>500 or coalesce(length(p_paid_to),0)>100
  then raise exception 'FINANCE_VALUE_INVALID' using errcode='22023'; end if;
  select email::text into v_actor from auth.users where id=auth.uid();
  if v_actor is null then raise exception 'AUTH_REQUIRED' using errcode='42501'; end if;
