@@ -4660,37 +4660,6 @@ async function ccMassAthleteHistoryLoad_(id){
 
 
   // Gated, isolated simulation: no live events / availability / guests are altered.
-  function ccManagerDebugPreviewHtml_(){
-    if(!state.debugAllowed)return '';
-    const active=state.debugPreviewOn===true, statusValue=state.debugPreviewStatus||'unknown';
-    return '<article class="panel" id="ccManagerDebugPanel">'
-      +'<div class="panel-head"><div><h3>Fejlesztői tesztmód</h3><p>Csak ehhez az engedélyezett Manager-fiókhoz. Nem hoz létre valódi vendéget, edzést vagy jelentkezést.</p></div>'
-      +'<span class="status-pill warn">ELSZIGETELT TESZT</span></div>'
-      +'<div class="setting-row"><div><strong>Vendégjelentkezési weboldal</strong><small>LIVE vendégoldal · a vendég saját e-mail-címével és PIN-kódjával léphet be. Ez nem a szimuláció része.</small></div><a class="button quiet" href="./vendeg/" target="_blank" rel="noopener noreferrer">Vendégoldal megnyitása</a></div>'
-      +'<div class="setting-row"><div><strong>Vendégjelentkezés előnézet</strong><small>A valódi adatok és létszámok változatlanok.</small></div>'
-      +'<button type="button" class="button '+(active?'primary':'quiet')+'" id="ccDebugPreviewToggle" aria-pressed="'+active+'">'+(active?'Tesztmód kikapcsolása':'Tesztmód bekapcsolása')+'</button></div>'
-      +(active?'<div style="margin-top:14px;padding:15px;border:1px dashed #c7a300;border-radius:12px;background:rgba(247,183,0,.05)">'
-        +'<p style="margin:0 0 10px"><strong>TESZT – Vendég próbaedzés</strong><br><small>Demó névsor és részvételi jelzés; kizárólag ebben a böngészőben.</small></p>'
-        +'<div style="display:flex;gap:6px;flex-wrap:wrap" role="group" aria-label="Vendég részvételi státusz">'
-        +[['going','Jövök'],['unknown','Nincs jelzés'],['not_going','Nem jövök']].map(([k,label])=>'<button type="button" data-cc-debug-rsvp="'+k+'" class="button '+(statusValue===k?'primary':'quiet')+'" aria-pressed="'+(statusValue===k)+'">'+label+'</button>').join('')
-        +'</div><div style="margin-top:14px"><strong>Vendégek ('+(statusValue==='going'?1:0)+')</strong><div class="person-row" style="margin-top:6px"><span class="person-primary"><span><b>Vendég Teszt</b><small>Avatár nélkül · szimuláció</small></span></span><span>'+(statusValue==='going'?'Jövök':statusValue==='not_going'?'Nem jövök':'Nincs jelzés')+'</span></div></div>'
-        +'</div>':'')
-      +'</article>';
-  }
-  function ccManagerBindDebugPreview_(){
-    if(!state.debugAllowed)return;
-    $('#ccDebugPreviewToggle')?.addEventListener('click',()=>{
-      state.debugPreviewOn=!state.debugPreviewOn;
-      try{localStorage.setItem('cc-manager-debug-preview:'+text(state.manager?.id),state.debugPreviewOn?'on':'off')}catch(_){}
-      renderSettings();
-    });
-    document.querySelectorAll('[data-cc-debug-rsvp]').forEach(button=>button.addEventListener('click',()=>{
-      state.debugPreviewStatus=text(button.dataset.ccDebugRsvp);
-      renderSettings();
-    }));
-  }
-
-
   // Scoped Player finance editor grants: managed only by the global settings administrator.
   let financeEditorGrants_=[];
   function ccFinanceEditorSettingsHtml_(){
@@ -4756,6 +4725,37 @@ async function ccMassAthleteHistoryLoad_(id){
     });
     void ccLoadFinanceEditorGrants_();
   }
+
+  function ccManagerDebugPreviewHtml_(){
+    if(!state.debugAllowed)return '';
+    const active=state.debugPreviewOn===true, statusValue=state.debugPreviewStatus||'unknown';
+    return '<article class="panel" id="ccManagerDebugPanel">'
+      +'<div class="panel-head"><div><h3>Fejlesztői tesztmód</h3><p>Csak ehhez az engedélyezett Manager-fiókhoz. Nem hoz létre valódi vendéget, edzést vagy jelentkezést.</p></div>'
+      +'<span class="status-pill warn">ELSZIGETELT TESZT</span></div>'
+      +'<div class="setting-row"><div><strong>Vendégjelentkezési weboldal</strong><small>LIVE vendégoldal · a vendég saját e-mail-címével és PIN-kódjával léphet be. Ez nem a szimuláció része.</small></div><a class="button quiet" href="./vendeg/" target="_blank" rel="noopener noreferrer">Vendégoldal megnyitása</a></div>'
+      +'<div class="setting-row"><div><strong>Vendégjelentkezés előnézet</strong><small>A valódi adatok és létszámok változatlanok.</small></div>'
+      +'<button type="button" class="button '+(active?'primary':'quiet')+'" id="ccDebugPreviewToggle" aria-pressed="'+active+'">'+(active?'Tesztmód kikapcsolása':'Tesztmód bekapcsolása')+'</button></div>'
+      +(active?'<div style="margin-top:14px;padding:15px;border:1px dashed #c7a300;border-radius:12px;background:rgba(247,183,0,.05)">'
+        +'<p style="margin:0 0 10px"><strong>TESZT – Vendég próbaedzés</strong><br><small>Demó névsor és részvételi jelzés; kizárólag ebben a böngészőben.</small></p>'
+        +'<div style="display:flex;gap:6px;flex-wrap:wrap" role="group" aria-label="Vendég részvételi státusz">'
+        +[['going','Jövök'],['unknown','Nincs jelzés'],['not_going','Nem jövök']].map(([k,label])=>'<button type="button" data-cc-debug-rsvp="'+k+'" class="button '+(statusValue===k?'primary':'quiet')+'" aria-pressed="'+(statusValue===k)+'">'+label+'</button>').join('')
+        +'</div><div style="margin-top:14px"><strong>Vendégek ('+(statusValue==='going'?1:0)+')</strong><div class="person-row" style="margin-top:6px"><span class="person-primary"><span><b>Vendég Teszt</b><small>Avatár nélkül · szimuláció</small></span></span><span>'+(statusValue==='going'?'Jövök':statusValue==='not_going'?'Nem jövök':'Nincs jelzés')+'</span></div></div>'
+        +'</div>':'')
+      +'</article>';
+  }
+  function ccManagerBindDebugPreview_(){
+    if(!state.debugAllowed)return;
+    $('#ccDebugPreviewToggle')?.addEventListener('click',()=>{
+      state.debugPreviewOn=!state.debugPreviewOn;
+      try{localStorage.setItem('cc-manager-debug-preview:'+text(state.manager?.id),state.debugPreviewOn?'on':'off')}catch(_){}
+      renderSettings();
+    });
+    document.querySelectorAll('[data-cc-debug-rsvp]').forEach(button=>button.addEventListener('click',()=>{
+      state.debugPreviewStatus=text(button.dataset.ccDebugRsvp);
+      renderSettings();
+    }));
+  }
+
 
   function renderSettings(){if(!ccSectionIs_('settings'))return;const canManage=canAction('settings','edit');$('#viewContent').innerHTML=`<div class="page-intro"><div><h2>Beállítások</h2><p>Megjelenés, Manager-fiókok és jogosultságok.</p></div><span class="read-only-badge ${canManage?'write-enabled':''}">${canManage?'ADMIN WRITE':'VIEW'}</span></div><div class="settings-layout"><article class="panel"><div class="setting-row"><div><strong>Megjelenés</strong><small>Világos / sötét téma ezen az eszközön.</small></div><button class="button quiet" id="themeToggle" type="button">Téma váltása</button></div><div class="setting-row"><div><strong>Manager build</strong><small>${esc(FRONTEND_BUILD)}</small></div><span class="status-pill ok">R1 UI1.9K</span></div><div class="setting-row"><div><strong>Rendszer és integrációk</strong><small>Adatkapcsolat: ${configured()?'aktív':'nincs konfigurálva'} · Player értesítések: közös backend infrastruktúra</small></div><span class="status-pill ${configured()?'ok':'warn'}">${configured()?'AKTÍV':'ELLENŐRIZD'}</span></div><div class="setting-row"><div><strong>Edzéstervezés</strong><small>A régi Manager szerkezete aktív; a részletes edzésterv-szerkesztő külön következő kör.</small></div><span class="status-pill">STRUKTÚRA KÉSZ</span></div></article>${ccManagerDebugPreviewHtml_()}${canManage?ccFinanceEditorSettingsHtml_():''}${canManage?`<article class="panel admin-panel"><div class="panel-head"><div><h3>Adminok és jogosultságok</h3><p>Manager hozzáférés e-mail alapján, modul- és csapatscope-pal.</p></div><button class="button primary small" id="adminAddBtn" type="button" ${state.adminsLoadError?'disabled':''}>+ Új admin</button></div><div class="admin-layout"><div>${adminListHtml()}</div><div>${adminEditorHtml()}</div></div></article>`:''}</div>`;$('#themeToggle')?.addEventListener('click',()=>{const dark=document.body.classList.toggle('dark');localStorage.setItem('cc-manager-theme',dark?'dark':'light')});if(canManage){bindAdminEditor();ccBindFinanceEditorSettings_()}ccManagerBindDebugPreview_()}
 
