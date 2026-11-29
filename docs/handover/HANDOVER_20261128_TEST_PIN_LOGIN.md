@@ -23,3 +23,12 @@ A TESThez nem szükséges SMTP-t konfigurálni. A meglévő Supabase Auth email-
 
 ## Visszaállítás
 A feature ágon a TEST PIN UI/feature flag/build kitörölhető, a Supabase TEST felhasználói rekord és az SMTP/Email Templates beállítások módosítása nélkül. Nincs új SQL migráció.
+
+## 2026-11-29 – Valódi Cloudflare Worker telepítési cél beazonosítva
+A felhasználó által használt TEST URL: `https://cc-manager-test-beac.elteroplabda.workers.dev/#mass/trainings`. A korábbi `test/20261026-manager-document-intake` ágon már létező `wrangler.jsonc` pontos Worker neve `cc-manager-test-beac`; **nem Cloudflare Pages**, hanem Worker statikus asset deployment.
+- Új `wrangler.manager-test-pin.jsonc` a pontos, már meglévő Worker névvel és kizárólag a `dist-test-pin/` asset mappával, LIVE route nélkül.
+- Új `.github/workflows/cc-manager-test-worker-deploy.yml`: TEST ági pushkor csomag ellenőrzés és `wrangler deploy --config wrangler.manager-test-pin.jsonc`, majd az adott workers.dev `config.js` éles visszaolvasásával kötelező `TEST_PIN_LOGIN:true`, TEST Supabase URL validáció.
+- A **valós Actions run** `46204432839` (2026-11-29 00:02 UTC) a build/syntax/unit tests és TEST isolation guard után **megállt**. Kizárólag a Cloudflare credential gate blokkol: a `manager-test` GitHub Environment alatt mindkettő üres: `CLOUDFLARE_TEST_ACCOUNT_ID`, `CLOUDFLARE_TEST_API_TOKEN`. A Wrangler deploy és éles visszaolvasás nem futott. URL jelenleg **még a régi e-mailes belépést** szolgálhatja ki, NEM szabad állítani, hogy élesült.
+- A felhasználó a Cloudflare fiókazonosítót és a `Edit Cloudflare Workers` jogú, tesztre korlátozott API tokent **csak a GitHub `Settings → Environments → manager-test → Environment secrets`** felületére írja be, ne chatbe. A beállítás után a fenti workflow `Re-run failed jobs` funkcióval újraindítható és a konkrét URL ellenőrizhető.
+- Még ezután is külön TEST Supabase Auth jelszó/PIN beállítás (pontosan 6 számjegy) szükséges; a meglévő TEST auth user jelszava ismeretlen, nem módosult. Nem szabad az Auth DB jelszóhashét közvetlen SQL-lel írni.
+- Sem LIVE deploy, sem LIVE Supabase módosítás nem történt ebben a körben.
