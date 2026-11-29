@@ -1,3 +1,15 @@
+# AKTUÁLIS HANDOVER — 2026-11-29 · Player pénzügyi táblázat delegált szerkesztéssel
+
+**Funkció:** Player → Profil → Díjak és fizetések → csak feljogosítottaknak látható, lenyitható „Pénzügyi táblázat szerkesztése”, külön ablak. Ugyanazon LIVE pénzügyi díj-override és audit-tábla, mint Manager. Csapatszűrés és jogosultságkiosztás: Manager → Beállítások → Player pénzügyi rögzítési jogosultság; globális settings.edit adminhoz kötve.
+
+**GitHub:** Manager [PR #107](https://github.com/beacvolleyCC/club-control-manager/pull/107), Player [PR #39](https://github.com/beacvolleyCC/player_application/pull/39). Külön feature ágon QA után LIVE kiadásra előkészítve. Előző Manager funkciók és LIVE debug védelmek megtartva.
+
+**Adatbázis:** TEST Supabase `szzoubvhlwnojtzqjebc` scoped + hardened migráció és tranzakcióval visszagörgetett teljes engedélyezett/másik-csapat tiltott read/write, audit, admin jogosultságkiosztás teszt sikeres. LIVE Supabase `snqsxlyhontaepembaic`: `cc_player_finance_editor_scoped_v1_20261129` migráció sikeresen alkalmazva; `private.cc_player_finance_editor_grants_v1` csak egyetlen fiókhoz tartalmaz 3 csapatgrantot, a BEAC Férfi „Teszt játékos” fiókhoz. LIVE Auth-JWT szimuláció: ezen a fiókon mindhárom csapat olvasható; egy másik Player-fiók teljesen elutasítva. Audit minden mentésnél szerveroldali.
+
+**Még szükséges:** a két frontend main merge/deploy és a valódi bejelentkezett Player/Manager UI E2E igazolása. A sikertelen buildet TILOS késznek állítani. Emergency SQL rollback: `sql/rollback_player_finance_editor_v1.sql`; részletek: [HANDOVER_20261129_PLAYER_FINANCE_EDITOR](docs/handover/HANDOVER_20261129_PLAYER_FINANCE_EDITOR.md). A PIN-es TEST Worker (PR #106) külön feladat, nem kapcsolódik ide.
+
+---
+
 # Club Control – 2026-11-23 LIVE vendégintegráció: DB + Manager main kiadva, publikus deploy ellenőrzendő
 
 **Feladat:** a vendég a Versenysport → Edzések névsorában és létszámában, az Áttekintés jelenléti mátrixának legvégén szerepeljen; a Managerből vendégprofil (név, e-mail, poszt, csapat-hozzáférés, PIN reset, aktív státusz) szerkeszthető legyen.

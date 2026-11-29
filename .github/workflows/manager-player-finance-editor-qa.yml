@@ -1,0 +1,23 @@
+name: Manager scoped Player finance grants QA
+on:
+  pull_request:
+    paths:
+      - app.js
+      - sql/20261129_player_finance_editor_scoped_v1.sql
+      - tests/player-finance-editor.test.cjs
+      - .github/workflows/manager-player-finance-editor-qa.yml
+  push:
+    branches:
+      - feature/player-finance-editor-20261129
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check app.js
+      - run: node --test tests/player-finance-editor.test.cjs

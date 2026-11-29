@@ -4660,6 +4660,72 @@ async function ccMassAthleteHistoryLoad_(id){
 
 
   // Gated, isolated simulation: no live events / availability / guests are altered.
+  // Scoped Player finance editor grants: managed only by the global settings administrator.
+  let financeEditorGrants_=[];
+  function ccFinanceEditorSettingsHtml_(){
+    const teams=(state.teams||[]).filter(t=>t.active!==false);
+    return '<article class="panel admin-panel"><div class="panel-head"><div>'
+      +'<h3>Player – pénzügyi rögzítési jogosultság</h3>'
+      +'<p>A Playerben csak a kiválasztott csapatok befizetési táblázata jelenik meg; minden módosítás naplózott.</p>'
+      +'</div></div><form id="ccFinanceAccessForm" class="settings-layout">'
+      +'<label class="field"><span>Player fiók e-mail-címe</span><input id="ccFinanceAccessEmail" type="email" placeholder="player@pelda.hu" autocomplete="off" required></label>'
+      +'<fieldset style="border:1px solid var(--border,#ddd);border-radius:8px;padding:12px"><legend>Engedélyezett csapatok</legend>'
+      +teams.map(t=>'<label class="field" style="display:inline-flex;margin:5px 15px 5px 0;align-items:center;gap:8px"><input type="checkbox" name="financeAllowedTeams" value="'+esc(t.id)+'"> '+esc(t.name)+'</label>').join('')
+      +'</fieldset><div class="dialog-action-row"><button type="submit" class="button primary">Jogosultság mentése</button>'
+      +'<button type="button" class="button quiet" id="ccFinanceAccessRevoke">Hozzáférés visszavonása</button></div>'
+      +'</form><div id="ccFinanceAccessStatus" role="status" class="finance-lock-help"></div>'
+      +'<div id="ccFinanceAccessList" class="health-list">Jogosultságok betöltése…</div></article>';
+  }
+  async function ccLoadFinanceEditorGrants_(){
+    const target=$('#ccFinanceAccessList');if(!target)return;
+    try{
+      const data=await rpc('cc_manager_finance_editor_grants_get_v1',{});
+      financeEditorGrants_=Array.isArray(data)?data:[];
+      const groups=new Map();
+      for(const row of financeEditorGrants_){
+        const email=text(row.email).toLowerCase();
+        if(!groups.has(email))groups.set(email,[]);
+        groups.get(email).push(row);
+      }
+      target.innerHTML=[...groups].map(([email,rows])=>'<div class="setting-row"><div><strong>'+esc(email)+'</strong><small>'
+        +esc(rows.map(r=>r.teamName).join(' · '))+'</small></div><button class="button quiet small" type="button" data-finance-grant-edit="'+esc(email)+'">Szerkesztés</button></div>').join('')
+        ||'<p>Még senkinek nincs pénzügyi rögzítési jogosultsága.</p>';
+      target.querySelectorAll('[data-finance-grant-edit]').forEach(btn=>btn.addEventListener('click',()=>{
+        const email=btn.dataset.financeGrantEdit;
+        $('#ccFinanceAccessEmail').value=email;
+        const ids=new Set((groups.get(email)||[]).map(r=>text(r.teamId)));
+        $('input[name="financeAllowedTeams"]').forEach(input=>{input.checked=ids.has(input.value)});
+        $('#ccFinanceAccessEmail').focus();
+      }));
+    }catch(error){target.textContent='A jogosultságlista nem tölthető be: '+text(error.message||error)}
+  }
+  function ccBindFinanceEditorSettings_(){
+    const form=$('#ccFinanceAccessForm');
+    if(!form)return;
+    const hint=$('#ccFinanceAccessStatus');
+    const save=async teamIds=>{
+      const email=text($('#ccFinanceAccessEmail')?.value).trim().toLowerCase();
+      if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){hint.textContent='Adj meg érvényes Player e-mail-címet.';return}
+      const buttons=form.querySelectorAll('button');buttons.forEach(b=>b.disabled=true);
+      try{
+        await rpc('cc_manager_finance_editor_grants_set_v1',{p_email:email,p_team_ids:teamIds});
+        hint.textContent='Jogosultság elmentve és naplózva.';
+        await ccLoadFinanceEditorGrants_();
+      }catch(error){hint.textContent='Sikertelen mentés: '+text(error.message||error)}
+      finally{buttons.forEach(b=>b.disabled=false)}
+    };
+    form.addEventListener('submit',e=>{
+      e.preventDefault();
+      const ids=$('input[name="financeAllowedTeams"]:checked').map(i=>i.value);
+      void save(ids);
+    });
+    $('#ccFinanceAccessRevoke')?.addEventListener('click',()=>{
+      if(!confirm('Biztosan visszavonod a megadott Player fiók teljes pénzügyi szerkesztési hozzáférését?'))return;
+      void save([]);
+    });
+    void ccLoadFinanceEditorGrants_();
+  }
+
   function ccManagerDebugPreviewHtml_(){
     if(!state.debugAllowed)return '';
     const active=state.debugPreviewOn===true, statusValue=state.debugPreviewStatus||'unknown';
@@ -4690,7 +4756,8 @@ async function ccMassAthleteHistoryLoad_(id){
     }));
   }
 
-  function renderSettings(){if(!ccSectionIs_('settings'))return;const canManage=canAction('settings','edit');$('#viewContent').innerHTML=`<div class="page-intro"><div><h2>Beállítások</h2><p>Megjelenés, Manager-fiókok és jogosultságok.</p></div><span class="read-only-badge ${canManage?'write-enabled':''}">${canManage?'ADMIN WRITE':'VIEW'}</span></div><div class="settings-layout"><article class="panel"><div class="setting-row"><div><strong>Megjelenés</strong><small>Világos / sötét téma ezen az eszközön.</small></div><button class="button quiet" id="themeToggle" type="button">Téma váltása</button></div><div class="setting-row"><div><strong>Manager build</strong><small>${esc(FRONTEND_BUILD)}</small></div><span class="status-pill ok">R1 UI1.9K</span></div><div class="setting-row"><div><strong>Rendszer és integrációk</strong><small>Adatkapcsolat: ${configured()?'aktív':'nincs konfigurálva'} · Player értesítések: közös backend infrastruktúra</small></div><span class="status-pill ${configured()?'ok':'warn'}">${configured()?'AKTÍV':'ELLENŐRIZD'}</span></div><div class="setting-row"><div><strong>Edzéstervezés</strong><small>A régi Manager szerkezete aktív; a részletes edzésterv-szerkesztő külön következő kör.</small></div><span class="status-pill">STRUKTÚRA KÉSZ</span></div></article>${ccManagerDebugPreviewHtml_()}${canManage?`<article class="panel admin-panel"><div class="panel-head"><div><h3>Adminok és jogosultságok</h3><p>Manager hozzáférés e-mail alapján, modul- és csapatscope-pal.</p></div><button class="button primary small" id="adminAddBtn" type="button" ${state.adminsLoadError?'disabled':''}>+ Új admin</button></div><div class="admin-layout"><div>${adminListHtml()}</div><div>${adminEditorHtml()}</div></div></article>`:''}</div>`;$('#themeToggle')?.addEventListener('click',()=>{const dark=document.body.classList.toggle('dark');localStorage.setItem('cc-manager-theme',dark?'dark':'light')});if(canManage)bindAdminEditor();ccManagerBindDebugPreview_()}
+
+  function renderSettings(){if(!ccSectionIs_('settings'))return;const canManage=canAction('settings','edit');$('#viewContent').innerHTML=`<div class="page-intro"><div><h2>Beállítások</h2><p>Megjelenés, Manager-fiókok és jogosultságok.</p></div><span class="read-only-badge ${canManage?'write-enabled':''}">${canManage?'ADMIN WRITE':'VIEW'}</span></div><div class="settings-layout"><article class="panel"><div class="setting-row"><div><strong>Megjelenés</strong><small>Világos / sötét téma ezen az eszközön.</small></div><button class="button quiet" id="themeToggle" type="button">Téma váltása</button></div><div class="setting-row"><div><strong>Manager build</strong><small>${esc(FRONTEND_BUILD)}</small></div><span class="status-pill ok">R1 UI1.9K</span></div><div class="setting-row"><div><strong>Rendszer és integrációk</strong><small>Adatkapcsolat: ${configured()?'aktív':'nincs konfigurálva'} · Player értesítések: közös backend infrastruktúra</small></div><span class="status-pill ${configured()?'ok':'warn'}">${configured()?'AKTÍV':'ELLENŐRIZD'}</span></div><div class="setting-row"><div><strong>Edzéstervezés</strong><small>A régi Manager szerkezete aktív; a részletes edzésterv-szerkesztő külön következő kör.</small></div><span class="status-pill">STRUKTÚRA KÉSZ</span></div></article>${ccManagerDebugPreviewHtml_()}${canManage?ccFinanceEditorSettingsHtml_():''}${canManage?`<article class="panel admin-panel"><div class="panel-head"><div><h3>Adminok és jogosultságok</h3><p>Manager hozzáférés e-mail alapján, modul- és csapatscope-pal.</p></div><button class="button primary small" id="adminAddBtn" type="button" ${state.adminsLoadError?'disabled':''}>+ Új admin</button></div><div class="admin-layout"><div>${adminListHtml()}</div><div>${adminEditorHtml()}</div></div></article>`:''}</div>`;$('#themeToggle')?.addEventListener('click',()=>{const dark=document.body.classList.toggle('dark');localStorage.setItem('cc-manager-theme',dark?'dark':'light')});if(canManage){bindAdminEditor();ccBindFinanceEditorSettings_()}ccManagerBindDebugPreview_()}
 
   function renderView(){renderModule();document.title=`${moduleMeta()?.[1]||'Manager'} – Club Control Manager`;ccScheduleTeamSelectorDecorate_();requestAnimationFrame(ccForceRootHorizontalZero_)}
 
