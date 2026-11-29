@@ -4487,7 +4487,21 @@ async function ccMassAthleteHistoryLoad_(id){
     const teamRows=competition?'<div class="admin-team-scope"><label class="scope-all"><input type="checkbox" data-scope-all '+(global?'checked':'')+'> Minden csapat</label>'+teams.map(t=>{const item=rows.find(x=>text(x.teamId)===text(t.id))||{};return '<div class="admin-team-rights" data-admin-team-id="'+esc(t.id)+'"><label><input type="checkbox" data-scope-team value="'+esc(t.id)+'" '+(!global&&rows.some(x=>text(x.teamId)===text(t.id))?'checked':'')+' '+(global?'disabled':'')+'><span class="team-color-mini" style="background:'+esc(t.color||'#f7b700')+'"></span>'+esc(t.name)+'</label>'+rights(item)+'</div>'}).join('')+'</div>':'<div class="admin-team-scope muted-scope">Klubszintű</div>';
     return '<div class="admin-permission-row '+(finance?'finance-permission-row':'')+'" data-admin-module-row="'+esc(key)+'"><div class="admin-module-name"><b>'+esc(label)+'</b><small>'+esc(key)+'</small></div><div data-global-rights>'+rights(base)+'</div>'+teamRows+'</div>';
   }
-  function adminEditorHtml(){const isNew=state.adminEditId==='__new__',admin=isNew?{id:'',email:'',displayName:'',active:true,permissions:[]}:(state.admins||[]).find(a=>text(a.id)===text(state.adminEditId));if(!admin)return `<div class="admin-editor-empty"><b>Válassz egy admint</b><span>Vagy hozz létre új Manager-fiókot.</span></div>`;return `<div class="admin-editor" data-admin-id="${esc(admin.id||'')}"><div class="admin-editor-head"><div><h3>${isNew?'Új admin':'Admin szerkesztése'}</h3><p>${admin.authBound?'A fiók már Supabase Auth felhasználóhoz van kötve.':'Az első sikeres OTP belépéskor kapcsolódik az Auth-fiókhoz.'}</p></div>${!isNew?`<span class="status-pill ${admin.authBound?'ok':''}">${admin.authBound?'AUTH KÖTVE':'MÉG NEM LÉPETT BE'}</span>`:''}</div><div class="admin-account-grid"><label class="field"><span>Név</span><input id="adminDisplayName" value="${esc(admin.displayName||'')}" placeholder="Név"></label><label class="field"><span>Email</span><input id="adminEmail" type="email" value="${esc(admin.email||'')}" ${admin.authBound?'readonly':''} placeholder="nev@example.com"></label><label class="admin-active-toggle"><input id="adminActive" type="checkbox" ${admin.active!==false?'checked':''} ${admin.isSelf?'disabled':''}><span>Aktív Manager-fiók</span></label></div><div class="admin-permission-toolbar"><div><b>Jogosultságok</b><small>Nézet / Szerkesztés / Értesítés; a Pénzügyek külön klubszintű jog.</small></div><div><button class="button quiet small" id="adminViewAllBtn" type="button">Minden megtekintés</button><button class="button quiet small" id="adminFullBtn" type="button">Teljes admin</button></div></div><div class="admin-permission-groups">${ADMIN_MODULES.map(g=>`<section><h4>${esc(g.group)}</h4>${g.items.map(([k,l])=>adminPermissionEditorRow(admin,k,l)).join('')}</section>`).join('')}</div><div class="admin-editor-actions"><button class="button primary" id="adminSaveBtn" type="button" ${state.adminBusy?'disabled':''}>${state.adminBusy?'Mentés…':'Mentés'}</button><button class="button quiet" id="adminCancelBtn" type="button">Mégse</button>${!isNew&&!admin.isSelf&&admin.active!==false?'<button class="button quiet" id="adminRemoveBtn" type="button" '+(state.adminBusy?'disabled':'')+'>Admin eltávolítása</button>':''}</div></div>`}
+  function ccAdminPlayerFinanceEditorHtml_(admin){
+    const email=text(admin?.email||'').trim().toLowerCase();
+    const rows=financeEditorGrants_.filter(x=>text(x.email).trim().toLowerCase()===email);
+    const enabled=rows.length>0;
+    const ids=new Set(rows.map(x=>text(x.teamId)));
+    const teams=(state.teams||[]).filter(t=>t.active!==false);
+    return `<section class="admin-player-finance-access" aria-label="Player pénzügyi jogosultság">
+      <label class="admin-player-finance-toggle"><input id="adminPlayerFinanceEnabled" type="checkbox" ${enabled?'checked':''} ${financeEditorGrantsLoadError_?'disabled':''}><span>Player alkalmazásban megjelenik a pénzügyi táblázat</span></label>
+      <fieldset id="adminPlayerFinanceTeams" ${enabled?'':'hidden'}><legend>Engedélyezett csapatok</legend>
+        ${teams.map(t=>`<label class="admin-player-finance-team"><input type="checkbox" name="adminPlayerFinanceTeam" value="${esc(t.id)}" ${ids.has(text(t.id))?'checked':''}><span>${esc(t.name)}</span></label>`).join('')}
+      </fieldset>
+      <small>${financeEditorGrantsLoadError_?'A pénzügyi jogosultságok nem tölthetők be, a meglévő hozzáférés nem módosítható.':'A jogosultság aktiválásához az e-mail-címhez aktív Player Auth-fiók szükséges.'}</small>
+    </section>`;
+  }
+  function adminEditorHtml(){const isNew=state.adminEditId==='__new__',admin=isNew?{id:'',email:'',displayName:'',active:true,permissions:[]}:(state.admins||[]).find(a=>text(a.id)===text(state.adminEditId));if(!admin)return `<div class="admin-editor-empty"><b>Válassz egy admint</b><span>Vagy hozz létre új Manager-fiókot.</span></div>`;return `<div class="admin-editor" data-admin-id="${esc(admin.id||'')}"><div class="admin-editor-head"><div><h3>${isNew?'Új admin':'Admin szerkesztése'}</h3><p>${admin.authBound?'A fiók már Supabase Auth felhasználóhoz van kötve.':'Az első sikeres OTP belépéskor kapcsolódik az Auth-fiókhoz.'}</p></div>${!isNew?`<span class="status-pill ${admin.authBound?'ok':''}">${admin.authBound?'AUTH KÖTVE':'MÉG NEM LÉPETT BE'}</span>`:''}</div><div class="admin-account-grid"><label class="field"><span>Név</span><input id="adminDisplayName" value="${esc(admin.displayName||'')}" placeholder="Név"></label><label class="field"><span>Email</span><input id="adminEmail" type="email" value="${esc(admin.email||'')}" ${admin.authBound?'readonly':''} placeholder="nev@example.com"></label><label class="admin-active-toggle"><input id="adminActive" type="checkbox" ${admin.active!==false?'checked':''} ${admin.isSelf?'disabled':''}><span>Aktív Manager-fiók</span></label></div><div class="admin-permission-toolbar"><div><b>Jogosultságok</b><small>Nézet / Szerkesztés / Értesítés; a Pénzügyek külön klubszintű jog.</small></div><div><button class="button quiet small" id="adminViewAllBtn" type="button">Minden megtekintés</button><button class="button quiet small" id="adminFullBtn" type="button">Teljes admin</button></div></div><div class="admin-permission-groups">${ADMIN_MODULES.map(g=>`<section><h4>${esc(g.group)}</h4>${g.items.map(([k,l])=>adminPermissionEditorRow(admin,k,l)).join('')}</section>`).join('')}</div>${ccAdminPlayerFinanceEditorHtml_(admin)}<div class="admin-editor-actions"><button class="button primary" id="adminSaveBtn" type="button" ${state.adminBusy?'disabled':''}>${state.adminBusy?'Mentés…':'Mentés'}</button><button class="button quiet" id="adminCancelBtn" type="button">Mégse</button>${!isNew&&!admin.isSelf&&admin.active!==false?'<button class="button quiet" id="adminRemoveBtn" type="button" '+(state.adminBusy?'disabled':'')+'>Admin eltávolítása</button>':''}</div></div>`}
   function collectAdminPermissionPayload(){
     const out=[];
     $$('[data-admin-module-row]').forEach(row=>{
@@ -4503,9 +4517,31 @@ async function ccMassAthleteHistoryLoad_(id){
     });
     return out;
   }
-  async function saveAdminEditorSafe(){if(state.adminBusy)return;const email=text($('#adminEmail')?.value).toLowerCase(),name=text($('#adminDisplayName')?.value),active=$('#adminActive')?.checked!==false,payload=(()=>{try{return collectAdminPermissionPayload()}catch(err){status(err.message,'error');return null}})();if(!payload)return;if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){status('Adj meg érvényes admin email címet.','error');return}const existing=state.adminEditId==='__new__'?null:(state.admins||[]).find(a=>text(a.id)===text(state.adminEditId));state.adminBusy=true;renderSettings();try{status('Admin és jogosultságok mentése…');const saved=await rpc('cc_manager_admin_save_v1',{p_manager_id:existing?.id||null,p_email:email,p_display_name:name,p_active:active,p_permissions:payload});await loadAdmins();state.adminEditId=text(saved?.account?.id||existing?.id);status('Admin mentve.','success')}catch(err){console.error(err);status(err.message||'Az admin mentése sikertelen.','error')}finally{state.adminBusy=false;renderSettings()}}
-  async function removeAdminEditorSafe(){if(state.adminBusy)return;const target=(state.admins||[]).find(a=>text(a.id)===text(state.adminEditId));if(!target||target.isSelf||target.active===false)return;const label=text(target.displayName||target.email);if(!window.confirm('Eltávolítod ezt az admint: '+label+'?\\n\\nA Manager-hozzáférése és összes jogosultsága megszűnik. A korábbi auditadatok megmaradnak.'))return;state.adminBusy=true;renderSettings();try{status('Admin hozzáférésének visszavonása…');await rpc('cc_manager_admin_remove_v1',{p_manager_id:target.id});await loadAdmins();state.adminEditId='';status('Admin eltávolítva, jogosultságai visszavonva.','success')}catch(err){console.error(err);status(err.message||'Az admin eltávolítása sikertelen.','error')}finally{state.adminBusy=false;renderSettings()}}
-  function bindAdminEditor(){$$('[data-admin-edit]').forEach(b=>b.addEventListener('click',()=>{state.adminEditId=b.dataset.adminEdit;renderSettings()}));$('#adminAddBtn')?.addEventListener('click',()=>{state.adminEditId='__new__';renderSettings()});$('#adminCancelBtn')?.addEventListener('click',()=>{state.adminEditId='';renderSettings()});$('#adminSaveBtn')?.addEventListener('click',saveAdminEditorSafe);$('#adminRemoveBtn')?.addEventListener('click',removeAdminEditorSafe);$('#adminViewAllBtn')?.addEventListener('click',()=>{$$('[data-admin-module-row]').forEach(r=>{const all=r.querySelector('[data-scope-all]');if(all){all.checked=true;r.querySelectorAll('[data-scope-team]').forEach(x=>{x.checked=false;x.disabled=true})}r.querySelectorAll('[data-right]').forEach(x=>{x.checked=x.dataset.right==='view'})});});$('#adminFullBtn')?.addEventListener('click',()=>{$$('[data-admin-module-row]').forEach(r=>{r.querySelectorAll('[data-right]').forEach(x=>{x.checked=true});const all=r.querySelector('[data-scope-all]');if(all){all.checked=true;Array.from(r.querySelectorAll('[data-scope-team]')).forEach(x=>{x.checked=false;x.disabled=true})}})});$$('[data-scope-all]').forEach(x=>x.addEventListener('change',()=>{Array.from(x.closest('[data-admin-module-row]').querySelectorAll('[data-scope-team]')).forEach(t=>{t.disabled=x.checked;if(x.checked)t.checked=false})}))}
+  async function saveAdminEditorSafe(){if(state.adminBusy)return;const email=text($('#adminEmail')?.value).toLowerCase(),name=text($('#adminDisplayName')?.value),active=$('#adminActive')?.checked!==false,payload=(()=>{try{return collectAdminPermissionPayload()}catch(err){status(err.message,'error');return null}})();if(!payload)return;if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){status('Adj meg érvényes admin email címet.','error');return}const existing=state.adminEditId==='__new__'?null:(state.admins||[]).find(a=>text(a.id)===text(state.adminEditId));
+  if(!financeEditorGrantsLoaded_){status('A pénzügyi jogosultságok betöltése még tart.','error');return}
+  const financeEditable=!financeEditorGrantsLoadError_;
+  const financeEnabled=financeEditable&&$('#adminPlayerFinanceEnabled')?.checked===true;
+  const financeTeams=financeEnabled?Array.from(document.querySelectorAll('input[name="adminPlayerFinanceTeam"]:checked')).map(x=>x.value):[];
+  if(financeEnabled&&!financeTeams.length){status('Válassz legalább egy Player pénzügyi csapatot.','error');return}
+  state.adminBusy=true;renderSettings();try{status('Admin és jogosultságok mentése…');const saved=await rpc('cc_manager_admin_save_v1',{p_manager_id:existing?.id||null,p_email:email,p_display_name:name,p_active:active,p_permissions:payload});await loadAdmins();state.adminEditId=text(saved?.account?.id||existing?.id);
+    let financeError='';
+    if(financeEditable){
+      const oldIds=financeEditorGrants_.filter(x=>text(x.email).toLowerCase()===email).map(x=>text(x.teamId)).sort();
+      const newIds=(active?financeTeams:[]).slice().sort();
+      if(JSON.stringify(oldIds)!==JSON.stringify(newIds)){
+        try{
+          await rpc('cc_manager_finance_editor_grants_set_v1',{p_email:email,p_team_ids:newIds});
+          await ccLoadFinanceEditorGrants_({render:false});
+        }catch(error){financeError=text(error.message||error)}
+      }
+    }
+    status(financeError?'Admin mentve, de a Player pénzügyi jog NEM aktiválódott: '+financeError:'Admin és jogosultságok mentve.',financeError?'error':'success')}catch(err){console.error(err);status(err.message||'Az admin mentése sikertelen.','error')}finally{state.adminBusy=false;renderSettings()}}
+  async function removeAdminEditorSafe(){if(state.adminBusy)return;const target=(state.admins||[]).find(a=>text(a.id)===text(state.adminEditId));if(!target||target.isSelf||target.active===false)return;const label=text(target.displayName||target.email);if(!window.confirm('Eltávolítod ezt az admint: '+label+'?\\n\\nA Manager-hozzáférése és összes jogosultsága megszűnik. A korábbi auditadatok megmaradnak.'))return;state.adminBusy=true;renderSettings();try{status('Admin hozzáférésének visszavonása…');if(financeEditorGrants_.some(x=>text(x.email).toLowerCase()===text(target.email).toLowerCase())){
+      if(!financeEditorGrantsLoaded_||financeEditorGrantsLoadError_)throw Error('A Player pénzügyi hozzáférés visszavonása nem ellenőrizhető.');
+      await rpc('cc_manager_finance_editor_grants_set_v1',{p_email:target.email,p_team_ids:[]});
+      await ccLoadFinanceEditorGrants_({render:false});
+    }await rpc('cc_manager_admin_remove_v1',{p_manager_id:target.id});await loadAdmins();state.adminEditId='';status('Admin eltávolítva, jogosultságai visszavonva.','success')}catch(err){console.error(err);status(err.message||'Az admin eltávolítása sikertelen.','error')}finally{state.adminBusy=false;renderSettings()}}
+  function bindAdminEditor(){$('#adminPlayerFinanceEnabled')?.addEventListener('change',e=>{$('#adminPlayerFinanceTeams').hidden=!e.target.checked});$$('[data-admin-edit]').forEach(b=>b.addEventListener('click',()=>{state.adminEditId=b.dataset.adminEdit;renderSettings()}));$('#adminAddBtn')?.addEventListener('click',()=>{state.adminEditId='__new__';renderSettings()});$('#adminCancelBtn')?.addEventListener('click',()=>{state.adminEditId='';renderSettings()});$('#adminSaveBtn')?.addEventListener('click',saveAdminEditorSafe);$('#adminRemoveBtn')?.addEventListener('click',removeAdminEditorSafe);$('#adminViewAllBtn')?.addEventListener('click',()=>{$$('[data-admin-module-row]').forEach(r=>{const all=r.querySelector('[data-scope-all]');if(all){all.checked=true;r.querySelectorAll('[data-scope-team]').forEach(x=>{x.checked=false;x.disabled=true})}r.querySelectorAll('[data-right]').forEach(x=>{x.checked=x.dataset.right==='view'})});});$('#adminFullBtn')?.addEventListener('click',()=>{$$('[data-admin-module-row]').forEach(r=>{r.querySelectorAll('[data-right]').forEach(x=>{x.checked=true});const all=r.querySelector('[data-scope-all]');if(all){all.checked=true;Array.from(r.querySelectorAll('[data-scope-team]')).forEach(x=>{x.checked=false;x.disabled=true})}})});$$('[data-scope-all]').forEach(x=>x.addEventListener('change',()=>{Array.from(x.closest('[data-admin-module-row]').querySelectorAll('[data-scope-team]')).forEach(t=>{t.disabled=x.checked;if(x.checked)t.checked=false})}))}
   function financeMonths_(){const y=Number(String(cfg.DEFAULT_SEASON||'2026/27').slice(0,4))||2026;return Array.from({length:10},(_,i)=>{const m=9+i,year=y+Math.floor((m-1)/12),month=((m-1)%12)+1;return `${year}-${String(month).padStart(2,'0')}`})}
   function financeMonthLabel_(key){const [y,m]=String(key).split('-').map(Number);return new Intl.DateTimeFormat('hu-HU',{month:'short'}).format(new Date(y,m-1,2)).replace('.','')}
   function financeFeeBase_(playerId,type,period=''){
@@ -4660,70 +4696,24 @@ async function ccMassAthleteHistoryLoad_(id){
 
 
   // Gated, isolated simulation: no live events / availability / guests are altered.
-  // Scoped Player finance editor grants: managed only by the global settings administrator.
+  // Player finance team grants are administered within existing Manager admin editor.
   let financeEditorGrants_=[];
-  function ccFinanceEditorSettingsHtml_(){
-    const teams=(state.teams||[]).filter(t=>t.active!==false);
-    return '<article class="panel admin-panel"><div class="panel-head"><div>'
-      +'<h3>Player – pénzügyi rögzítési jogosultság</h3>'
-      +'<p>A Playerben csak a kiválasztott csapatok befizetési táblázata jelenik meg; minden módosítás naplózott.</p>'
-      +'</div></div><form id="ccFinanceAccessForm" class="settings-layout">'
-      +'<label class="field"><span>Player fiók e-mail-címe</span><input id="ccFinanceAccessEmail" type="email" placeholder="player@pelda.hu" autocomplete="off" required></label>'
-      +'<fieldset style="border:1px solid var(--border,#ddd);border-radius:8px;padding:12px"><legend>Engedélyezett csapatok</legend>'
-      +teams.map(t=>'<label class="field" style="display:inline-flex;margin:5px 15px 5px 0;align-items:center;gap:8px"><input type="checkbox" name="financeAllowedTeams" value="'+esc(t.id)+'"> '+esc(t.name)+'</label>').join('')
-      +'</fieldset><div class="dialog-action-row"><button type="submit" class="button primary">Jogosultság mentése</button>'
-      +'<button type="button" class="button quiet" id="ccFinanceAccessRevoke">Hozzáférés visszavonása</button></div>'
-      +'</form><div id="ccFinanceAccessStatus" role="status" class="finance-lock-help"></div>'
-      +'<div id="ccFinanceAccessList" class="health-list">Jogosultságok betöltése…</div></article>';
-  }
-  async function ccLoadFinanceEditorGrants_(){
-    const target=$('#ccFinanceAccessList');if(!target)return;
+  let financeEditorGrantsLoaded_=false;
+  let financeEditorGrantsLoading_=false;
+  let financeEditorGrantsLoadError_='';
+  async function ccLoadFinanceEditorGrants_(opts={}){
+    if(!canAction('settings','edit')||financeEditorGrantsLoading_)return;
+    financeEditorGrantsLoading_=true;
     try{
       const data=await rpc('cc_manager_finance_editor_grants_get_v1',{});
-      financeEditorGrants_=Array.isArray(data)?data:[];
-      const groups=new Map();
-      for(const row of financeEditorGrants_){
-        const email=text(row.email).toLowerCase();
-        if(!groups.has(email))groups.set(email,[]);
-        groups.get(email).push(row);
-      }
-      target.innerHTML=[...groups].map(([email,rows])=>'<div class="setting-row"><div><strong>'+esc(email)+'</strong><small>'
-        +esc(rows.map(r=>r.teamName).join(' · '))+'</small></div><button class="button quiet small" type="button" data-finance-grant-edit="'+esc(email)+'">Szerkesztés</button></div>').join('')
-        ||'<p>Még senkinek nincs pénzügyi rögzítési jogosultsága.</p>';
-      target.querySelectorAll('[data-finance-grant-edit]').forEach(btn=>btn.addEventListener('click',()=>{
-        const email=btn.dataset.financeGrantEdit;
-        $('#ccFinanceAccessEmail').value=email;
-        const ids=new Set((groups.get(email)||[]).map(r=>text(r.teamId)));
-        $('input[name="financeAllowedTeams"]').forEach(input=>{input.checked=ids.has(input.value)});
-        $('#ccFinanceAccessEmail').focus();
-      }));
-    }catch(error){target.textContent='A jogosultságlista nem tölthető be: '+text(error.message||error)}
-  }
-  function ccBindFinanceEditorSettings_(){
-    const form=$('#ccFinanceAccessForm');
-    if(!form)return;
-    const hint=$('#ccFinanceAccessStatus');
-    const save=async teamIds=>{
-      const email=text($('#ccFinanceAccessEmail')?.value).trim().toLowerCase();
-      if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){hint.textContent='Adj meg érvényes Player e-mail-címet.';return}
-      const buttons=form.querySelectorAll('button');buttons.forEach(b=>b.disabled=true);
-      try{
-        await rpc('cc_manager_finance_editor_grants_set_v1',{p_email:email,p_team_ids:teamIds});
-        hint.textContent='Jogosultság elmentve és naplózva.';
-        await ccLoadFinanceEditorGrants_();
-      }catch(error){hint.textContent='Sikertelen mentés: '+text(error.message||error)}
-      finally{buttons.forEach(b=>b.disabled=false)}
-    };
-    form.addEventListener('submit',e=>{
-      e.preventDefault();
-      const ids=$('input[name="financeAllowedTeams"]:checked').map(i=>i.value);
-      void save(ids);
-    });
-    $('#ccFinanceAccessRevoke')?.addEventListener('click',()=>{
-      if(!confirm('Biztosan visszavonod a megadott Player fiók teljes pénzügyi szerkesztési hozzáférését?'))return;
-      void save([]);
-    });
-    void ccLoadFinanceEditorGrants_();
+      if(!Array.isArray(data))throw Error('Hibás pénzügyi jogosultságlista');
+      financeEditorGrants_=data;
+      financeEditorGrantsLoadError_='';
+    }catch(error){financeEditorGrantsLoadError_=text(error.message||error)}
+    finally{
+      financeEditorGrantsLoaded_=true;financeEditorGrantsLoading_=false;
+      if(opts.render!==false&&ccSectionIs_('settings'))renderSettings();
+    }
   }
 
   function ccManagerDebugPreviewHtml_(){
@@ -4757,7 +4747,7 @@ async function ccMassAthleteHistoryLoad_(id){
   }
 
 
-  function renderSettings(){if(!ccSectionIs_('settings'))return;const canManage=canAction('settings','edit');$('#viewContent').innerHTML=`<div class="page-intro"><div><h2>Beállítások</h2><p>Megjelenés, Manager-fiókok és jogosultságok.</p></div><span class="read-only-badge ${canManage?'write-enabled':''}">${canManage?'ADMIN WRITE':'VIEW'}</span></div><div class="settings-layout"><article class="panel"><div class="setting-row"><div><strong>Megjelenés</strong><small>Világos / sötét téma ezen az eszközön.</small></div><button class="button quiet" id="themeToggle" type="button">Téma váltása</button></div><div class="setting-row"><div><strong>Manager build</strong><small>${esc(FRONTEND_BUILD)}</small></div><span class="status-pill ok">R1 UI1.9K</span></div><div class="setting-row"><div><strong>Rendszer és integrációk</strong><small>Adatkapcsolat: ${configured()?'aktív':'nincs konfigurálva'} · Player értesítések: közös backend infrastruktúra</small></div><span class="status-pill ${configured()?'ok':'warn'}">${configured()?'AKTÍV':'ELLENŐRIZD'}</span></div><div class="setting-row"><div><strong>Edzéstervezés</strong><small>A régi Manager szerkezete aktív; a részletes edzésterv-szerkesztő külön következő kör.</small></div><span class="status-pill">STRUKTÚRA KÉSZ</span></div></article>${ccManagerDebugPreviewHtml_()}${canManage?ccFinanceEditorSettingsHtml_():''}${canManage?`<article class="panel admin-panel"><div class="panel-head"><div><h3>Adminok és jogosultságok</h3><p>Manager hozzáférés e-mail alapján, modul- és csapatscope-pal.</p></div><button class="button primary small" id="adminAddBtn" type="button" ${state.adminsLoadError?'disabled':''}>+ Új admin</button></div><div class="admin-layout"><div>${adminListHtml()}</div><div>${adminEditorHtml()}</div></div></article>`:''}</div>`;$('#themeToggle')?.addEventListener('click',()=>{const dark=document.body.classList.toggle('dark');localStorage.setItem('cc-manager-theme',dark?'dark':'light')});if(canManage){bindAdminEditor();ccBindFinanceEditorSettings_()}ccManagerBindDebugPreview_()}
+  function renderSettings(){if(!ccSectionIs_('settings'))return;const canManage=canAction('settings','edit');$('#viewContent').innerHTML=`<div class="page-intro"><div><h2>Beállítások</h2><p>Megjelenés, Manager-fiókok és jogosultságok.</p></div><span class="read-only-badge ${canManage?'write-enabled':''}">${canManage?'ADMIN WRITE':'VIEW'}</span></div><div class="settings-layout"><article class="panel"><div class="setting-row"><div><strong>Megjelenés</strong><small>Világos / sötét téma ezen az eszközön.</small></div><button class="button quiet" id="themeToggle" type="button">Téma váltása</button></div><div class="setting-row"><div><strong>Manager build</strong><small>${esc(FRONTEND_BUILD)}</small></div><span class="status-pill ok">R1 UI1.9K</span></div><div class="setting-row"><div><strong>Rendszer és integrációk</strong><small>Adatkapcsolat: ${configured()?'aktív':'nincs konfigurálva'} · Player értesítések: közös backend infrastruktúra</small></div><span class="status-pill ${configured()?'ok':'warn'}">${configured()?'AKTÍV':'ELLENŐRIZD'}</span></div><div class="setting-row"><div><strong>Edzéstervezés</strong><small>A régi Manager szerkezete aktív; a részletes edzésterv-szerkesztő külön következő kör.</small></div><span class="status-pill">STRUKTÚRA KÉSZ</span></div></article>${ccManagerDebugPreviewHtml_()}${canManage?`<article class="panel admin-panel"><div class="panel-head"><div><h3>Adminok és jogosultságok</h3><p>Manager hozzáférés e-mail alapján, modul- és csapatscope-pal.</p></div><button class="button primary small" id="adminAddBtn" type="button" ${state.adminsLoadError?'disabled':''}>+ Új admin</button></div><div class="admin-layout"><div>${adminListHtml()}</div><div>${adminEditorHtml()}</div></div></article>`:''}</div>`;$('#themeToggle')?.addEventListener('click',()=>{const dark=document.body.classList.toggle('dark');localStorage.setItem('cc-manager-theme',dark?'dark':'light')});if(canManage){bindAdminEditor();if(!financeEditorGrantsLoaded_&&!financeEditorGrantsLoading_)void ccLoadFinanceEditorGrants_()}ccManagerBindDebugPreview_()}
 
   function renderView(){renderModule();document.title=`${moduleMeta()?.[1]||'Manager'} – Club Control Manager`;ccScheduleTeamSelectorDecorate_();requestAnimationFrame(ccForceRootHorizontalZero_)}
 

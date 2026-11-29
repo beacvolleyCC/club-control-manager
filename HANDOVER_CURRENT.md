@@ -1,3 +1,17 @@
+# Club Control — AKTUÁLIS HANDOVER · 2026-11-29 · Pénzügyek Manager/Player finomítás (TEST)
+
+**Fejlesztési ág:** `fix/finance-ui-permissions-import-20261129`; [Manager PR #108](https://github.com/beacvolleyCC/club-control-manager/pull/108), [Player PR #40](https://github.com/beacvolleyCC/player_application/pull/40) — draft, egyik sincs LIVE mainben. Kérések: Player pénzügyi gomb a Profil → Díjak és fizetési módok első elemeként, kompakt táblázat/nyitható szűrők, Manager egyesített Adminok és jogosultságok csapatszűkített pénzügyi checkbox, valamint célzott BEAC versenyzőibérlet-egyeztetés.
+
+**PWA cache:** Manager `index.html` és `sw.js` `20261129-finance-ui-v2` verziójelre váltott; az ellenőrző PR head cache commit `f87cd6b6`.
+
+**Kód:** Manager külön finanszírozási jogosultságpanel megszűnt; új admin-szerkesztő jelölő és csapatlista, szerveroldali grant RPC-vel. Player táblázat Frissítés gombja új, szigorúan csapatszűkített `cc_player_finance_editor_refresh_passes_v1` RPC-t hív (a korábban importált `mass_passes` forrásból), nem puszta újraolvasás. **TEST Supabase migráció alkalmazva**, LIVE DB/Worker/Pages nem változott ebben a körben.
+
+**QA:** TEST 1 bérlet frissítés + ismétlés (idempotens), másik csapat tiltása, kézi zárolás megtartása tranzakcióval ROLLBACK, 0 maradandó próbaadat. GitHub Manager CI **10/10 PASS** commit `469ae8fa`, Player CI **5/5 PASS** commit `0d64a395`. Valódi belépett TEST UI E2E még hiányzik. Új Manager emailhez Player pénzügyi hozzáférés csak az aktív Player Auth-fiók tényleges létrejötte után aktiválható. Ne merge-elj LIVE-ra amíg a függő SQL és felületi QA nincs kész.
+
+**Részletes átadás:** [HANDOVER_20261129_FINANCE_UI_PERMISSIONS_IMPORT](docs/handover/HANDOVER_20261129_FINANCE_UI_PERMISSIONS_IMPORT.md). A korábbi LIVE pénzügyi alapmodul már főágon van, az új kör kizárólag draft PR. TEST PIN probléma külön fejlesztés.
+
+---
+
 # AKTUÁLIS HANDOVER — 2026-11-29 · Player pénzügyi táblázat delegált szerkesztéssel
 
 **Funkció:** Player → Profil → Díjak és fizetések → csak feljogosítottaknak látható, lenyitható „Pénzügyi táblázat szerkesztése”, külön ablak. Ugyanazon LIVE pénzügyi díj-override és audit-tábla, mint Manager. Csapatszűrés és jogosultságkiosztás: Manager → Beállítások → Player pénzügyi rögzítési jogosultság; globális settings.edit adminhoz kötve.
