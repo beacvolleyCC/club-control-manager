@@ -134,6 +134,36 @@ begin
             where g.player_id=p.id and g.active and ga.team_id=e.team_id)
         )
     ),
+    'roster',(
+      select coalesce(jsonb_agg(jsonb_build_object(
+        'name',coalesce(nullif(p.display_name,''),p.name),
+        'position',coalesce(p.position,''),
+        'isGuest',exists(
+          select 1 from public.cc_guest_profiles_v1 gp
+          join public.cc_guest_team_access_v1 gaccess
+            on gaccess.player_id=gp.player_id and gaccess.team_id=e.team_id
+          where gp.player_id=p.id and gp.active
+        )
+      ) order by
+        exists(select 1 from public.cc_guest_profiles_v1 gp
+          join public.cc_guest_team_access_v1 gaccess
+            on gaccess.player_id=gp.player_id and gaccess.team_id=e.team_id
+          where gp.player_id=p.id and gp.active),
+        p.name),'[]'::jsonb)
+      from public.availability av
+      join public.players p on p.id=av.player_id and p.active
+      where av.event_id=e.id and av.status='going'
+        and (
+          exists(select 1 from public.team_memberships tm
+            where tm.player_id=p.id and tm.team_id=e.team_id and tm.active
+              and tm.starts_on<=(e.starts_at at time zone 'Europe/Budapest')::date
+              and (tm.ends_on is null or tm.ends_on>=(e.starts_at at time zone 'Europe/Budapest')::date))
+          or exists(select 1 from public.cc_guest_profiles_v1 gp
+            join public.cc_guest_team_access_v1 gaccess
+              on gaccess.player_id=gp.player_id and gaccess.team_id=e.team_id
+            where gp.player_id=p.id and gp.active)
+        )
+    ),
     'myStatus',coalesce((select av.status from public.availability av
                        where av.event_id=e.id and av.player_id=v_player),'unknown')
   ) order by e.starts_at),'[]'::jsonb)
