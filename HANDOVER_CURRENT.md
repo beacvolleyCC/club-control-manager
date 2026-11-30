@@ -1,3 +1,15 @@
+# CLUB CONTROL MANAGER – TELJES ADMIN JOGOSULTSÁG MENTÉSE · 2026-11-30
+
+**Hiba:** Adminok és jogosultságok → „Teljes admin” a UI-n mind a 16 modult kijelölte, de a LIVE `cc_manager_admin_permissions_replace_v1` függvény engedélyezett moduljai közül kimaradt `mass.guests`. Az adatbázis `MANAGER_PERMISSION_MODULE_INVALID:mass.guests` hibával elutasította a teljes jogosultságmentést. Egyedi pipák működtek, ha nem tartalmazták a Vendégek modult.
+
+**Javítás:** verziózott SQL: `sql/20261130_manager_full_admin_mass_guests_v1.sql`. A meglévő szerverfüggvény jogosultsági modullistája kiegészült `mass.guests` elemmel; a további audit, self-settings-edit védelem és többi jogosultsági ellenőrzés változatlan. Nem kellett frontend módosítás.
+
+**Adatbázis:** TEST migráció `cc_manager_full_admin_mass_guests_v1_20261130` alkalmazva, valós Manager auth-jogosultságot szimuláló, teljes 16 modulra vonatkozó mentési teszt sikeres, TRANSACTION ROLLBACK. LIVE migráció `cc_live_manager_full_admin_mass_guests_v1_20261130` alkalmazva, hasonló 16 soros mentési próba sikeres és ROLLBACK. `authenticated` EXECUTE fennmaradt, `anon` nincs engedélyezve. Az éles kérdéses admin-fiók jogai változatlanul 15 sor, `mass.guests` még nincs automatikusan hozzáadva: a Managerben a „Teljes admin” + „Mentés” most már végrehajtható.
+
+**Kiadás:** csak backend SQL-módosítás, LIVE-on már aktív; GitHub workflow `manager-full-admin-guests-qa.yml` ellenőrzi a frontend és backend engedélyezett modulok pontos egyezését. Nyitott: tényleges bejelentkezett UI-kattintásos E2E; nem módosítottunk felhasználói éles jogosultságokat. Visszaállítás: eredeti `cc_manager_admin_permissions_replace_v1` definíció visszahelyezése SQL-migrációval (előbb ellenőrizni az időközben már kiadott vendégjogosultságokat); nem törlendő admin/audit adatok.
+
+---
+
 # CLUB CONTROL – LIVE kiadás: Player/Manager pénzügyi finomítások (2026-11-29)
 
 **LIVE KIADVA:** Manager [PR #108](https://github.com/beacvolleyCC/club-control-manager/pull/108) squash merge `80e80368fc29fe8a23e0400dd97297bb13635ae5`; Player [PR #40](https://github.com/beacvolleyCC/player_application/pull/40) squash merge `7c739ae78884c8070a723cd53e4de2f7299550bd`. GitHub Pages éles deploy **sikeres**: [Manager Pages run 46289810925](https://github.com/beacvolleyCC/club-control-manager/actions/runs/46289810925), [Player Pages run 46289826105](https://github.com/beacvolleyCC/player_application/actions/runs/46289826105). Az eredeti PR-okban szereplő „TEST/draft/nem telepített” állapot **történeti, felülírja ez a LIVE bejegyzés**.
