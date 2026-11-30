@@ -1,3 +1,11 @@
+# Club Control — TEST LIVE Mirror előkészítés (2026-11-30, külön fejlesztési ág)
+
+**Tervezési átadás:** [HANDOVER_20261130_TEST_LIVE_MIRROR_PLAN](docs/handover/HANDOVER_20261130_TEST_LIVE_MIRROR_PLAN.md); **részletes architektúra:** [EXISTING_TEST_LIVE_MIRROR_20261130](docs/architecture/EXISTING_TEST_LIVE_MIRROR_20261130.md).
+
+A **meglévő** TEST Supabase projekt marad, nincs harmadik projekt. Az egyetlen jogosult TEST adminfiók mindkét Supabase Auth/Manager adatforrásban létezik. Az új cél a teljes üzletiadat-tükör (LIVE → TEST) és külön visszaállítható TEST munkaterület, V2 táblák megtartásával. **Eddig kizárólag read-only audit és fejlesztési dokumentáció készült.** Sem LIVE, sem TEST adatbázisba nem történt írás, nincs új belépési mód vagy deploy. A személyes adatmásolás előfeltétele a G0 single-admin, endpoint/RLS és outbound blokkolási negatív QA.
+
+---
+
 # CLUB CONTROL — AKTUÁLIS KÖZÖS HANDOVER · 2026-11-30
 
 **Ez az aktuális állapot forrása:** [HANDOVER_20261130_PROJECT_STATUS](docs/handover/HANDOVER_20261130_PROJECT_STATUS.md). A lejjebb olvasható régebbi dátumú „TEST/draft/nem telepített” bejegyzések **történeti pillanatképek**, amelyeket a későbbi LIVE kiadások felülírtak. A handovereket minden további fejlesztési kör végén aktualizálni kell.
