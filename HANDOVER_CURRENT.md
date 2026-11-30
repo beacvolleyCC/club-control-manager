@@ -1,3 +1,21 @@
+# CLUB CONTROL — AKTUÁLIS KÖZÖS HANDOVER · 2026-11-30
+
+**Ez az aktuális állapot forrása:** [HANDOVER_20261130_PROJECT_STATUS](docs/handover/HANDOVER_20261130_PROJECT_STATUS.md). A lejjebb olvasható régebbi dátumú „TEST/draft/nem telepített” bejegyzések **történeti pillanatképek**, amelyeket a későbbi LIVE kiadások felülírtak. A handovereket minden további fejlesztési kör végén aktualizálni kell.
+
+| Modul | Kiadás és QA | Fennmaradó munka |
+| --- | --- | --- |
+| Manager LIVE | PR #108 és #109 merge, [Pages #46390169616](https://github.com/beacvolleyCC/club-control-manager/actions/runs/46390169616) SUCCESS | Bejelentkezett felületi E2E |
+| Teljes admin | SQL `mass.guests` allowlist javítás LIVE és TEST, 16/16 tranzakciós mentési QA PASS; [CI #46390170125](https://github.com/beacvolleyCC/club-control-manager/actions/runs/46390170125) PASS | A felhasználó által elmentett pipa visszaolvasása és UI E2E; a javítás nem változtatott meglévő jogosultságokon |
+| Player LIVE | Player PR #40 és #41 merge, [Pages #46321402837](https://github.com/beacvolleyCC/player_application/actions/runs/46321402837) SUCCESS | Pénzügyi UI, szűrők, téma és szerveroldali jogosultságok belépett E2E |
+| Manager vendég | PR #105 korábban LIVE kiadva; Pages és CI sikeres | Valós vendég PIN/jelenlét → névsor/áttekintés és Player szinkron ellenőrzés |
+| Admin Adatbázis + TEST PIN | [PR #106](https://github.com/beacvolleyCC/club-control-manager/pull/106) draft, TEST build/CI készült | Cloudflare Worker deploy blokkolt `manager-test` environment titkoknál; PIN beállítás + UI E2E; nem LIVE |
+| Finance Analytics / automatizált release | [PR #99](https://github.com/beacvolleyCC/club-control-manager/pull/99), #98, #97 nyitott draft | TEST-validálás és célzott release, nem azonos a LIVE szerkesztővel |
+| V2 / HU-EN lokalizáció | [PR #89](https://github.com/beacvolleyCC/club-control-manager/pull/89) draft | Egységes fordítás és V2 integráció; még nem LIVE |
+
+**Környezet:** LIVE Supabase `snqsxlyhontaepembaic`, TEST Supabase `szzoubvhlwnojtzqjebc`. A korábbi CI és kiadási futások sikere nem igazolja a hiányzó belépett E2E-t. **Következő sorrend:** (1) rövid Manager/Player LIVE E2E és 16 jog visszaolvasás, (2) biztonságos TEST Worker-kapcsolat + PR #106, (3) vendég teljes Manager/Player útvonal, (4) Analytics/release, (5) V2 és régi PR-ok rendezése. Visszaállítás: frontend PR revert + Pages rebuild; célzott SQL rollback/jogvisszavonás, éles adatok és audit megtartásával.
+
+---
+
 # CLUB CONTROL MANAGER – TELJES ADMIN JOGOSULTSÁG MENTÉSE · 2026-11-30
 
 **Hiba:** Adminok és jogosultságok → „Teljes admin” a UI-n mind a 16 modult kijelölte, de a LIVE `cc_manager_admin_permissions_replace_v1` függvény engedélyezett moduljai közül kimaradt `mass.guests`. Az adatbázis `MANAGER_PERMISSION_MODULE_INVALID:mass.guests` hibával elutasította a teljes jogosultságmentést. Egyedi pipák működtek, ha nem tartalmazták a Vendégek modult.
