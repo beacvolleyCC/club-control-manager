@@ -1,0 +1,26 @@
+name: Manager complete-admin permissions allowlist QA
+on:
+  pull_request:
+    paths:
+      - app.js
+      - sql/20261130_manager_full_admin_mass_guests_v1.sql
+      - tests/manager-full-admin-guests.test.cjs
+      - .github/workflows/manager-full-admin-guests-qa.yml
+  push:
+    paths:
+      - app.js
+      - sql/20261130_manager_full_admin_mass_guests_v1.sql
+      - tests/manager-full-admin-guests.test.cjs
+      - .github/workflows/manager-full-admin-guests-qa.yml
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check app.js
+      - run: node --test tests/manager-full-admin-guests.test.cjs
