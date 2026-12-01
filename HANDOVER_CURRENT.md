@@ -1,3 +1,12 @@
+## 2026-12-01 – Vendégoldali edzésnévsor (TEST fejlesztési kör)
+
+- **Elkészült a forráskódban:** a `beacvolleyCC/beac-edzesek` `feature/guest-competition-rsvp-20261121` ágán a `guest.js` minden edzés alatt lenyitható, kizárólag olvasható „Névsor”/„Roster” részt jelenít meg; a név, röplabdás poszt, vendégmegjelölés és létszám látható, vendégek a lista végén. HU/EN fordítások, reszponzív tördelés, nyitott állapot megőrzése frissítéskor.
+- **Adatlekérés:** a Manager ugyanazon nevű TEST ágán a `sql/cc_guest_competition_rsvp_v1_20261121.sql` módosult. A `cc_guest_week_v1` csak a vendégnek engedélyezett csapatok edzéseire, `going` státuszú, aktív és tagsággal/vendéghozzáféréssel rendelkező sportolókat adja át; a válasz `roster` listájában csak név, poszt, vendégjelző szerepel, e-mail/azonosító nem.
+- **TEST DB:** `szzoubvhlwnojtzqjebc`: a frissített `cc_guest_week_v1` függvény végrehajtva, visszaolvasással igazolva hogy a definíció tartalmazza a `roster` és `position` mezőket. Éles adatbázishoz nem nyúltunk.
+- **Ellenőrzés:** a SQL definíció települt; a vendégoldali böngészős PIN-belépés, tényleges névsor, mobil UI és automatizált JS CI még nincs visszaigazolva. A teszt oldali Worker kiadása nincs igazolva.
+- **Nyitott:** a jelenlegi vendégoldali TEST ág és a ténylegesen publikált vendégoldal verziójának összevetése; Cloudflare TEST worker beállítások, jogosultsági tesztek, adategyezés Manager/Player névsorral, LIVE kiadás csak sikeres QA után. A `main`/LIVE ágak nem módosultak.
+- **Következő kör:** automatizált syntax/roster tesztek és izolált TEST telepítés, PIN-nel mobil/desktop ellenőrzés; utána külön jóváhagyott LIVE kiadás.
+
 # CLUB CONTROL — VENDÉG VERSENYEDZÉS JELENTKEZÉS (2026-11-21, TEST)
 
 **Aktuális funkció-fejlesztés:** [GUEST COMPETITION RSVP TEST handover](docs/handover/HANDOVER_20261121_GUEST_COMPETITION_RSVP_TEST.md). Az egységes `players/events/availability` TEST adatmodell bővítése külön vendégprofilokkal, PIN-jogosultsággal, Manager Tömegsport/Vendégek kezeléssel, Player és Manager vendéglétszám/névsor integrációval, publikus `/vendeg` aloldallal. Három GitHub feature branch, TEST Supabase migráció feltelepítve. GitHub Node szintaktikai CI zöld. **Még nincs TEST Cloudflare deploy, hitelesített E2E vagy LIVE változtatás.** A korábbi LIVE handoverek változatlanok.
