@@ -1,3 +1,14 @@
+## 2026-12-01 – LIVE vendégoldali edzésnévsor, posztbontás (PR #110)
+
+**Elkészült és mainbe merge-elve:** [Manager PR #110](https://github.com/beacvolleyCC/club-control-manager/pull/110), squash commit `70f344091d493fcbc5e9d36a138dc7f121bad094`.
+- Tényleges vendégoldal: `vendeg/index.html`, publikus útvonal `https://beacvolleycc.github.io/club-control-manager/vendeg/` (GitHub Pages, NEM a régi beac-edzesek Cloudflare Worker).
+- Edzésenként lenyitható, csak olvasható névsor: `going` jelentkezők, név, poszt, vendégmegjelölés, vendégek a névsor végén. Posztbontás: F/SZ/C/Á/L, ismeretlen poszthoz „—”; a lekérdezés ugyanarra a jogosultság/aktív/tagság logikára épül, mint a korábbi `goingCount`.
+- HU/EN fordítások, reszponzív névsor, edzéskártya állapot frissítése után a lenyitott névsor megmarad. Nincs önálló szerkesztési lehetőség, a PIN és RSVP logika változatlan.
+- LIVE Supabase: `snqsxlyhontaepembaic`, célzott `cc_guest_week_v1` függvénymódosítás ténylegesen lefuttatva. Visszaolvasással igazolva: `roster`, `position`, vendégsession-ellenőrzés a definícióban. A SQL forrás: `sql/cc_guest_week_live_roster_20261201.sql`. A korábbi PIN/session, jogosultsági és eseményszűrés megmaradt.
+- Ellenőrzött teszt: az inline JavaScript szintaktikai ellenőrzés sikeres; a `main` fájlban a szükséges megjelenítő kód, LIVE Supabase projektazonosító és TEST projektazonosító hiánya ellenőrizve. DB fenti visszaolvasása sikeres.
+- **Nyitott:** a GitHub Pages publikus HTTP oldal új verziója nem volt ellenőrizhető (az eszközből a github.io weboldal elérése nem sikerült); nincs igazolt valós PIN-es mobil/desktop E2E, nincs bizonyított deploy-eredmény. A főági merge önmagában nem egyenlő a böngészőben látható kiadással. A felhasználó által használt linket frissítve kell ellenőrizni (cache/Pages publikáció).
+- **Következő kör:** Pages deployment állapotának és publikus HTTP kódjának ellenőrzése, bejelentkezett E2E összehasonlítás Manager/Player névsorral, mobil reszponzivitás. LIVE `availability` és játékos rekordok nem módosultak.
+
 # CLUB CONTROL — AKTUÁLIS KÖZÖS HANDOVER · 2026-11-30
 
 **Ez az aktuális állapot forrása:** [HANDOVER_20261130_PROJECT_STATUS](docs/handover/HANDOVER_20261130_PROJECT_STATUS.md). A lejjebb olvasható régebbi dátumú „TEST/draft/nem telepített” bejegyzések **történeti pillanatképek**, amelyeket a későbbi LIVE kiadások felülírtak. A handovereket minden további fejlesztési kör végén aktualizálni kell.
