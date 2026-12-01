@@ -1,3 +1,9 @@
+## 2026-12-01 – Vendégoldal Névsor lenyitó háromszög
+
+- A LIVE GitHub Pages forrás `vendeg/index.html` főágában a Névsor lenyitó korábbi `⌄` szövegnyílja egységes, CSS border-alapú kis háromszögre cserélve (`5px/5px/7px`), a Manager meglévő `cc-filter-triangle` stílusával azonos geometriával.
+- Zárt állapotban lefelé, nyitott állapotban 180 fokkal felfelé fordul. Nincs változás a névsor, posztbontás, RSVP, PIN és adatbázis logikájában.
+- Commit: `9958732976b06268d99ab8ea257f42da005f5407`. JavaScript szintaktikai ellenőrzés sikeres. A Pages publikus deploy és bejelentkezett vizuális QA külön nem igazolt.
+
 ## 2026-12-01 – LIVE vendégoldal rendezettebb, HU/EN posztstatisztika (PR #111)
 
 - **Elkészült, mainbe merge-elve:** [PR #111](https://github.com/beacvolleyCC/club-control-manager/pull/111), squash `68b1bad175d4d769048b3e36894aeb0a670a7110`.
