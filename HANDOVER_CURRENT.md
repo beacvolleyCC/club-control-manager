@@ -1,3 +1,11 @@
+## 2026-12-01 – Vendégoldali névsor: LIVE eltérés és posztösszesítő
+
+- Visszajelzés: a ténylegesen használt vendégoldalon még nem jelenik meg a névsor és az F/SZ/C/Á/L posztonkénti bontás.
+- Ellenőrzés: LIVE `cc_guest_week_v1` függvényben **nincs** `roster` / `position` adat; TEST-ben van. A `beac-edzesek` `main` ága nem tartalmaz `guest.js` fájlt; a fejlesztés az izolált `feature/guest-competition-rsvp-20261121` ágon van, Cloudflare LIVE telepítés nincs igazolva.
+- TEST fejlesztési ágon a vendégoldal kibővítve posztonkénti F/SZ/C/Á/L számlálóval, és a lenyitható listában továbbra is szerepelnek a nevek, posztok, vendégmegjelölés. A posztstatisztika kizárólag a jogosult, `going` névsorban szereplő játékosokból számolódik.
+- **Nem kész:** LIVE funkció és felhasználói teszt, LIVE Cloudflare deploy, PWA cache ellenőrzés, pozíciók részletes egyezősége Manager/Playerrel. LIVE DB-t és UI-t ebben a körben nem módosítottunk. Ne nevezzük élesítettnek.
+- Következő: a valóban kiszolgáló LIVE Worker útvonal/forrás felderítése, kompatibilis LIVE backend és UI patch, izolált ellenőrzés, majd élesítés és visszaellenőrzés.
+
 ## 2026-12-01 – Vendégoldali edzésnévsor (TEST fejlesztési kör)
 
 - **Elkészült a forráskódban:** a `beacvolleyCC/beac-edzesek` `feature/guest-competition-rsvp-20261121` ágán a `guest.js` minden edzés alatt lenyitható, kizárólag olvasható „Névsor”/„Roster” részt jelenít meg; a név, röplabdás poszt, vendégmegjelölés és létszám látható, vendégek a lista végén. HU/EN fordítások, reszponzív tördelés, nyitott állapot megőrzése frissítéskor.
