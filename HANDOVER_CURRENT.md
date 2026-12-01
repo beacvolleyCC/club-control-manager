@@ -1,3 +1,12 @@
+## 2026-12-01 – LIVE vendégoldal rendezettebb, HU/EN posztstatisztika (PR #111)
+
+- **Elkészült, mainbe merge-elve:** [PR #111](https://github.com/beacvolleyCC/club-control-manager/pull/111), squash `68b1bad175d4d769048b3e36894aeb0a670a7110`.
+- `vendeg/index.html`: a posztonkénti bontás kikerült az edzéskártya állandó létszámmezője alól; csak a lenyitott `Névsor` rész tetején látszik, kompakt 10px jelölőkkel. Az edzés címe, csapatnév, jelentkezési csúszka, megjelenő létszám változatlan.
+- Magyar rövidítések: `F/SZ/C/Á/L`; angol rövidítések: `S/OH/MB/OPP/L`; nem meghatározott poszt `—`. A névsorban a játékosok posztjait is a felület nyelvének megfelelő rövidítés mutatja. A felület HU/EN kapcsolója újrarendereli a névsort.
+- **Teszt:** inline JS szintaktikai ellenőrzés sikeres; a `main` fájlban az új posztelhelyezés, EN rövidítés és a PIN/RVSP kód megmaradása ellenőrizve. DB-adat és Supabase schema nem változott ebben a körben.
+- **LIVE release:** a kód `main`-be került. Publikus GitHub Pages deploy és belépett mobil/desktop E2E még nincs igazolva, ezért nem állítjuk, hogy a publikus URL-en már látható.
+- **Következő:** Pages deploy ellenőrzés; HU/EN váltás, keskeny képernyő, lenyitás és létszám/posztösszesítő kézi QA a publikus `/vendeg/` oldalon.
+
 ## 2026-12-01 – LIVE vendégoldali edzésnévsor, posztbontás (PR #110)
 
 **Elkészült és mainbe merge-elve:** [Manager PR #110](https://github.com/beacvolleyCC/club-control-manager/pull/110), squash commit `70f344091d493fcbc5e9d36a138dc7f121bad094`.
