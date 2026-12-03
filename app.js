@@ -4544,20 +4544,20 @@ async function ccMassAthleteHistoryLoad_(id){
   function bindAdminEditor(){$('#adminPlayerFinanceEnabled')?.addEventListener('change',e=>{$('#adminPlayerFinanceTeams').hidden=!e.target.checked});$$('[data-admin-edit]').forEach(b=>b.addEventListener('click',()=>{state.adminEditId=b.dataset.adminEdit;renderSettings()}));$('#adminAddBtn')?.addEventListener('click',()=>{state.adminEditId='__new__';renderSettings()});$('#adminCancelBtn')?.addEventListener('click',()=>{state.adminEditId='';renderSettings()});$('#adminSaveBtn')?.addEventListener('click',saveAdminEditorSafe);$('#adminRemoveBtn')?.addEventListener('click',removeAdminEditorSafe);$('#adminViewAllBtn')?.addEventListener('click',()=>{$$('[data-admin-module-row]').forEach(r=>{const all=r.querySelector('[data-scope-all]');if(all){all.checked=true;r.querySelectorAll('[data-scope-team]').forEach(x=>{x.checked=false;x.disabled=true})}r.querySelectorAll('[data-right]').forEach(x=>{x.checked=x.dataset.right==='view'})});});$('#adminFullBtn')?.addEventListener('click',()=>{$$('[data-admin-module-row]').forEach(r=>{r.querySelectorAll('[data-right]').forEach(x=>{x.checked=true});const all=r.querySelector('[data-scope-all]');if(all){all.checked=true;Array.from(r.querySelectorAll('[data-scope-team]')).forEach(x=>{x.checked=false;x.disabled=true})}})});$$('[data-scope-all]').forEach(x=>x.addEventListener('change',()=>{Array.from(x.closest('[data-admin-module-row]').querySelectorAll('[data-scope-team]')).forEach(t=>{t.disabled=x.checked;if(x.checked)t.checked=false})}))}
   function financeMonths_(){const y=Number(String(cfg.DEFAULT_SEASON||'2026/27').slice(0,4))||2026;return Array.from({length:10},(_,i)=>{const m=9+i,year=y+Math.floor((m-1)/12),month=((m-1)%12)+1;return `${year}-${String(month).padStart(2,'0')}`})}
   function financeMonthLabel_(key){const [y,m]=String(key).split('-').map(Number);return new Intl.DateTimeFormat('hu-HU',{month:'short'}).format(new Date(y,m-1,2)).replace('.','')}
-  function financeFeeBase_(playerId,type,period=''){
-    const fees=Array.isArray(state.financeData?.fees)?state.financeData.fees:[];
+  function financeFeeBase_(playerId,type,period='',data=state.financeData){
+    const fees=Array.isArray(data?.fees)?data.fees:[];
     const rows=fees.filter(f=>text(f.playerId)===text(playerId)&&text(f.feeType)===text(type)&&(period?text(f.periodKey).slice(0,7)===period:!text(f.periodKey)));
     return rows[rows.length-1]||null
   }
-  function financeFeeMeta_(playerId,type,period=''){
-    const meta=Array.isArray(state.financeData?.meta)?state.financeData.meta:[];
+  function financeFeeMeta_(playerId,type,period='',data=state.financeData){
+    const meta=Array.isArray(data?.meta)?data.meta:[];
     const rows=meta.filter(f=>text(f.playerId)===text(playerId)&&text(f.feeType)===text(type)&&text(f.periodKey)===text(period)&&(!text(f.season)||text(f.season)===text(cfg.DEFAULT_SEASON)));
     return rows[rows.length-1]||null
   }
   function financeMetaIsAuto_(meta){return /^AUTO_BEAC_IMPORT/i.test(text(meta?.note))}
   function financeManualLocked_(meta){return !!(meta?.overrideActive&&!financeMetaIsAuto_(meta))}
-  function financeEffective_(playerId,type,period=''){
-    const base=financeFeeBase_(playerId,type,period),meta=financeFeeMeta_(playerId,type,period),auto=financeMetaIsAuto_(meta),locked=financeManualLocked_(meta);
+  function financeEffective_(playerId,type,period='',data=state.financeData){
+    const base=financeFeeBase_(playerId,type,period,data),meta=financeFeeMeta_(playerId,type,period,data),auto=financeMetaIsAuto_(meta),locked=financeManualLocked_(meta);
     if(locked)return{...base,...meta,source:'manager_override',base,meta,manualLocked:true};
     if(base)return{...base,paymentMethod:meta?.paymentMethod||'',paidTo:meta?.paidTo||'',base,meta,overrideActive:false,manualLocked:false};
     if(meta)return{...meta,source:auto?'beac_import':'manager_unlocked',base:null,meta,manualLocked:false};
@@ -4566,7 +4566,7 @@ async function ccMassAthleteHistoryLoad_(id){
   function financeStatus_(fee,period){const st=text(fee?.status);if(st==='paid'||st==='prior_paid')return 'paid';if(st==='waived')return 'waived';const parts=new Intl.DateTimeFormat('en',{timeZone:'Europe/Budapest',year:'numeric',month:'2-digit'}).formatToParts(new Date());const now=`${parts.find(p=>p.type==='year')?.value}-${parts.find(p=>p.type==='month')?.value}`;return /^\d{4}-(0[1-9]|1[0-2])$/.test(period)&&period<now?'due':'empty'}
   function financeStatusSymbol_(fee,period){const st=financeStatus_(fee,period);return st==='paid'?'✓':st==='waived'?'–':st==='due'?'!':'–'}
   function financeMethodShort_(m){return({online:'ON',cash:'KP',revolut:'REV',transfer:'UT',other:'•'})[text(m)]||''}
-  function financeCellHtml_(player,type,period,label){const fee=financeEffective_(player.playerId,type,period),st=financeStatus_(fee,period),method=financeMethodShort_(fee?.paymentMethod),editable=canAction('competition.fees','edit');return `<button type="button" class="finance-cell ${st} ${editable?'':'view-only'}" data-finance-player="${esc(player.playerId)}" data-finance-type="${esc(type)}" data-finance-period="${esc(period)}" title="${esc(label)}${editable?'':' · csak megtekintés'}" ${editable?'':'disabled'}><b>${financeStatusSymbol_(fee,period)}</b>${method?`<small>${esc(method)}</small>`:''}</button>`}
+  function financeCellHtml_(player,type,period,label){const fee=financeEffective_(player.playerId,type,period),st=financeStatus_(fee,period),method=financeMethodShort_(fee?.paymentMethod),editable=canAction('competition.fees','edit');return `<button type="button" class="finance-cell ${st} ${editable?'':'view-only'}" data-finance-player="${esc(player.playerId)}" data-finance-type="${esc(type)}" data-finance-period="${esc(period)}" title="${esc(label)} · részletek és napló${editable?'':' · csak megtekintés'}"><b>${financeStatusSymbol_(fee,period)}</b>${method?`<small>${esc(method)}</small>`:''}</button>`}
   async function ccFinanceReconcileBeac_(){
     if(!canAction('competition.fees','edit'))return null;
     try{return await rpc('cc_manager_finance_reconcile_beac_v1',{p_season:cfg.DEFAULT_SEASON})}
