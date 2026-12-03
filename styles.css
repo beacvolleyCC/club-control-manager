@@ -7285,3 +7285,52 @@ button.cc-match-scoreboard:focus-visible{outline:2px solid var(--yellow-dark,#b5
 .admin-player-finance-access legend{padding:0 6px;font-size:9px;font-weight:800}
 .admin-player-finance-team{font-size:10px}
 .admin-player-finance-access small{color:var(--muted);font-size:9px}
+
+/* 2026-12-03: finance history email search, per-fee timeline and global player Fees tab. */
+.finance-audit-toolbar .finance-audit-email-label{flex:1 1 190px;min-width:175px}
+.finance-audit-email-label input[type=search]{height:34px;min-width:130px;width:100%;max-width:290px;padding:5px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--black);font-size:10px;font-weight:650}
+.finance-audit-email-label input::placeholder{color:var(--muted)}
+.finance-profile-open{appearance:none;display:block;width:100%;border:0;background:transparent;padding:0;color:inherit;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:inherit;font-weight:850;font-size:inherit;cursor:pointer;text-decoration:underline;text-decoration-color:transparent;text-underline-offset:2px}
+.finance-profile-open:hover,.finance-profile-open:focus-visible{text-decoration-color:currentColor;color:var(--yellow-dark)}
+.finance-item-history,.player-finance-history{margin-top:16px;border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--card)}
+.finance-item-history h4,.player-finance-history h4{font-size:12px;margin:0 0 10px}
+.finance-history-events{display:grid;gap:8px}
+.finance-history-event{display:grid;gap:5px;padding:10px 12px;border:1px solid var(--line);border-radius:9px;background:var(--soft);min-width:0}
+.finance-history-event header{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.finance-history-event header b{font-size:11px;color:var(--black)}
+.finance-history-event header time{font-size:9px;font-weight:700;color:var(--muted)}
+.finance-history-event small{font-size:9px;color:var(--muted);overflow-wrap:anywhere}
+.finance-history-changes{display:grid;gap:4px;font-size:10px;color:var(--black);overflow-wrap:anywhere}
+.finance-history-changes b{font-weight:850}
+.finance-history-meta{display:block;color:var(--muted);font-size:10px;font-weight:750;margin:7px 0}
+.finance-history-pagination{display:flex;gap:8px;justify-content:center;align-items:center;margin-top:12px}
+.finance-history-pagination button:disabled{opacity:.45}
+.player-finance-panel{padding:3px 1px 12px;color:var(--black)}
+.player-finance-intro,.player-finance-history-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.player-finance-intro>b{font-size:12px}
+.player-finance-license{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:12px 0;padding:10px;border:1px solid var(--line);border-radius:9px}
+.player-finance-license>b{font-size:11px}
+.player-finance-table-scroll{overflow:auto;max-height:42vh;border:1px solid var(--line);border-radius:10px;-webkit-overflow-scrolling:touch}
+.player-finance-table{width:100%;border-collapse:collapse;min-width:350px;font-size:10px}
+.player-finance-table th,.player-finance-table td{border-bottom:1px solid var(--line);padding:7px;text-align:left}
+.player-finance-table thead th{position:sticky;top:0;background:var(--card);z-index:1;font-weight:900;color:var(--black)}
+.player-finance-table tbody th{width:78px;font-size:10px;color:var(--muted)}
+.player-finance-table tr:last-child th,.player-finance-table tr:last-child td{border-bottom:0}
+.player-fee-status{min-width:100%;padding:7px 8px;display:grid;gap:3px;border:1px solid var(--line);border-radius:8px;text-align:left;background:var(--card);color:var(--black);cursor:pointer}
+.player-fee-status b{font-size:10px}
+.player-fee-status small{font-size:8px;color:inherit}
+.player-fee-status.paid{border-color:#b6d6bf;background:#e6f3e8;color:#255a31}
+.player-fee-status.due{border-color:#ddb7b7;background:#f8eaea;color:#823333}
+.player-fee-status.waived,.player-fee-status.missing{background:var(--soft);color:var(--muted)}
+.player-fee-status.selected,.player-fee-status:focus-visible{outline:2px solid var(--yellow-dark);outline-offset:1px}
+.dark .player-fee-status.paid{border-color:#315e3c;background:#17351e;color:#a6dcb1}
+.dark .player-fee-status.due{border-color:#673331;background:#3a1919;color:#f0b5b5}
+.player-finance-history-head h4{margin:0}
+.finance-readonly-detail{border:1px solid var(--line);padding:12px;border-radius:10px}
+@media(max-width:620px){
+  .finance-audit-toolbar .finance-audit-email-label{flex-basis:100%}
+  .finance-audit-email-label input[type=search]{max-width:none}
+  .player-finance-table{min-width:300px}
+  .player-finance-table th,.player-finance-table td{padding:5px}
+  .finance-item-history,.player-finance-history{padding:9px}
+}
