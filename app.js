@@ -4659,6 +4659,47 @@ async function ccMassAthleteHistoryLoad_(id){
     const teams=state.teams.filter(t=>t.active!==false);if(!state.financeSettingsTeam&&teams.length)state.financeSettingsTeam=text(teams[0].id);const x=state.financeSettings||{},editable=canAction('competition.fees','edit'),disabled=editable?'':'disabled';
     return `<article class="panel finance-settings-panel"><div class="panel-head"><div><h3>Player Díjak beállításai</h3><p>A fizetendő összegek csapatonként külön állíthatók. Az importált tényleges vásárlási ár ettől függetlenül megmarad.</p></div>${editable?'':'<span class="read-only-badge">MEGTEKINTÉS</span>'}</div><div class="finance-settings-team-row"><label><span>Csapat</span><select id="financeSettingsTeam">${teams.map(t=>`<option value="${esc(t.id)}" ${state.financeSettingsTeam===text(t.id)?'selected':''}>${esc(t.name)}</option>`).join('')}</select></label></div><form id="financeSettingsForm" class="action-form finance-settings-form"><div class="action-form-grid"><label class="field"><span>Bérlet / tagdíj (Ft)</span><input id="fsPassAmount" type="number" min="0" value="${esc(x.passAmountHuf??'')}" ${disabled}></label><label class="field"><span>Edzői díj (Ft)</span><input id="fsCoachAmount" type="number" min="0" value="${esc(x.coachAmountHuf??'')}" ${disabled}></label><label class="field"><span>Versenyengedély (Ft)</span><input id="fsLicenseAmount" type="number" min="0" value="${esc(x.licenseAmountHuf??'')}" ${disabled}></label><label class="field"><span>Bérletvásárlás link</span><input id="fsPassUrl" value="${esc(x.passPurchaseUrl||'')}" ${disabled}></label><label class="field"><span>Edzői díj címzett</span><input id="fsCoachRecipient" value="${esc(x.coachPaymentRecipient||'')}" ${disabled}></label><label class="field"><span>Számla / Revolut / azonosító</span><input id="fsCoachAccount" value="${esc(x.coachPaymentAccount||'')}" ${disabled}></label><label class="field span-2"><span>Edzői díj fizetési leírás</span><textarea id="fsCoachText" rows="3" ${disabled}>${esc(x.coachPaymentText||'')}</textarea></label><label class="field span-2"><span>Player információ</span><textarea id="fsPlayerInfo" rows="3" ${disabled}>${esc(x.playerInfo||'')}</textarea></label></div>${editable?'<div class="dialog-action-row"><button type="submit" class="button primary">Mentés</button></div>':''}</form></article>`}
 
+  function financeHistoryTypeLabel_(type){
+    return ({beac_pass:'Bérlet / tagdíj',coach_fee:'Edzői díj',permission_fee:'Versenyengedély',equipment:'Felszerelés',finance_settings:'Pénzügyi beállítás'})[text(type)]||text(type)||'Pénzügyi tétel'
+  }
+  function financeHistoryEventHtml_(a){
+    const oldState=a?.oldState&&typeof a.oldState==='object'?a.oldState:{};
+    const newState=a?.newState&&typeof a.newState==='object'?a.newState:{};
+    const ignore=new Set(['id','created_at','updated_at','updated_by','player_id','player_email','fee_type','period_key','season','managerEmail','team_id']);
+    const labels={status:'Állapot',payment_method:'Fizetési mód',paymentMethod:'Fizetési mód',amount_huf:'Összeg',amountHuf:'Összeg',paid_at:'Fizetés dátuma',paidAt:'Fizetés dátuma',paid_to:'Kinek fizette',paidTo:'Kinek fizette',note:'Megjegyzés',source:'Forrás',override_active:'Kézi felülírás',overrideActive:'Kézi felülírás',payment_status:'Fizetési állapot',production_status:'Gyártás'};
+    const fmt=v=>v==null||v===''?'–':typeof v==='boolean'?(v?'igen':'nem'):typeof v==='object'?JSON.stringify(v).slice(0,100):String(v).slice(0,100);
+    const changed=[...new Set([...Object.keys(oldState),...Object.keys(newState)])].filter(k=>!ignore.has(k)&&JSON.stringify(oldState[k])!==JSON.stringify(newState[k]));
+    const lines=changed.slice(0,5).map(k=>'<div><b>'+esc(labels[k]||k)+'</b>: '+esc(fmt(oldState[k]))+' → '+esc(fmt(newState[k]))+'</div>').join('');
+    return '<article class="finance-history-event"><header><b>'+esc(financeHistoryTypeLabel_(a.feeType))+'</b><time>'+esc(fmtDate(a.createdAt))+' · '+esc(fmtTime(a.createdAt))+'</time></header><small>'+esc(a.actorEmail||'Rendszer / import')+' · '+esc(a.action||'módosítás')+(a.periodKey?' · '+esc(a.periodKey):'')+'</small><div class="finance-history-changes">'+(lines||'Módosítás naplózva')+(changed.length>5?' · további '+(changed.length-5)+' mező':'')+'</div></article>'
+  }
+  async function financeHistoryLoad_(host,opts={}){
+    if(!host||!host.isConnected||!canAction('competition.fees','view'))return;
+    const playerId=opts.playerId||null,feeType=opts.feeType||null;
+    const periodKey=opts.periodKey===undefined?null:opts.periodKey,offset=Math.max(0,Number(opts.offset)||0),limit=50;
+    const requestKey=JSON.stringify([playerId,feeType,periodKey,offset]);
+    host.dataset.financeHistoryKey=requestKey;
+    host.innerHTML='<div class="loading-inline">Napló betöltése…</div>';
+    try{
+      const data=await rpc('cc_manager_finance_audit_search_v1',{
+        p_limit:limit,p_offset:offset,p_month:null,p_email:null,
+        p_player_id:playerId,p_fee_type:feeType,p_period_key:periodKey
+      });
+      if(!host.isConnected||host.dataset.financeHistoryKey!==requestKey)return;
+      if(!data||!Array.isArray(data.items))throw Error('Érvénytelen naplóválasz');
+      const total=Math.max(0,Number(data.total)||0);
+      const rows=data.items;
+      host.innerHTML='<div class="finance-history-meta">'+(total?esc((offset+1)+'–'+(offset+rows.length)+' / '+total+' módosítás'):'Nincs korábbi módosítás ehhez a tételhez.')+'</div>'+
+        '<div class="finance-history-events">'+rows.map(financeHistoryEventHtml_).join('')+'</div>'+
+        ((offset>0||offset+rows.length<total)?'<div class="finance-history-pagination"><button type="button" class="button quiet small" data-finance-history-prev '+(offset===0?'disabled':'')+'>Újabb</button><button type="button" class="button quiet small" data-finance-history-next '+(offset+rows.length>=total?'disabled':'')+'>Régebbi</button></div>':'');
+      host.querySelector('[data-finance-history-prev]')?.addEventListener('click',()=>void financeHistoryLoad_(host,{...opts,offset:Math.max(0,offset-limit)}));
+      host.querySelector('[data-finance-history-next]')?.addEventListener('click',()=>void financeHistoryLoad_(host,{...opts,offset:offset+limit}));
+    }catch(error){
+      if(host.isConnected&&host.dataset.financeHistoryKey===requestKey)host.innerHTML='<div class="inline-error">A napló betöltése sikertelen: '+esc(error?.message||'Ismeretlen hiba')+'</div>';
+    }
+  }
+  function financeItemHistorySectionHtml_(){
+    return '<section class="finance-item-history"><h4>Az adott díj módosítási naplója</h4><div id="financeItemHistory" class="finance-history-host">Napló betöltése…</div></section>'
+  }
   function financeAuditHtml_(){
     const rows=state.financeAudit||[];
     const keyLabels={status:'Státusz',payment_method:'Fizetési mód',paymentMethod:'Fizetési mód',amount_huf:'Összeg',amountHuf:'Összeg',paid_at:'Fizetés dátuma',paidAt:'Fizetés dátuma',paid_to:'Kinek fizette',paidTo:'Kinek fizette',production_status:'Gyártási állapot',payment_status:'Fizetési állapot',jersey_no:'Mezszám',jersey_size:'Mezméret',shorts_size:'Nadrágméret',price_huf:'Ár',ordered_at:'Megrendelve',issued_at:'Kiadva',pass_amount_huf:'Bérlet/tagdíj',coach_amount_huf:'Edzői díj',license_amount_huf:'Versenyengedély',pass_purchase_url:'Bérlet link',coach_payment_text:'Edzői fizetés',coach_payment_recipient:'Kedvezményezett',coach_payment_account:'Számla / Revolut',player_info:'Player infó'};
