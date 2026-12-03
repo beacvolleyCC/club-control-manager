@@ -4795,8 +4795,8 @@ async function ccMassAthleteHistoryLoad_(id){
   function bindFinance_(){
     $$('[data-finance-tab]').forEach(b=>b.addEventListener('click',async()=>{state.financeTab=b.dataset.financeTab;if(state.financeTab==='audit'&&!state.financeAuditLoaded){try{await loadFinanceAudit_()}catch(err){status(err.message||'A napló nem tölthető be.','error')}}if(state.financeTab==='passes'&&!state.financePassCatalogLoaded){try{await loadFinancePassCatalog_()}catch(_){}}if(state.financeTab==='settings'){if(!state.financeSettingsTeam)state.financeSettingsTeam=text(state.teams.find(t=>t.active!==false)?.id||'');try{await loadFinanceSettings_(state.financeSettingsTeam)}catch(_){}}renderFinance()}));
     $('#financeTeamSelect')?.addEventListener('change',async e=>{state.financeTeam=text(e.target.value);state.financeData=null;renderFinance();try{await loadFinanceData_(state.financeTeam||null)}catch(err){status(err.message||'A pénzügyi adatok nem tölthetők be.','error')}renderFinance()});
-    $('[data-finance-profile-open]').forEach(b=>b.addEventListener('click',()=>openPlayerDetail(b.dataset.financeProfileOpen)));
-    $('[data-finance-player]').forEach(b=>b.addEventListener('click',()=>openFinanceCellEditor_(b.dataset.financePlayer,b.dataset.financeType,b.dataset.financePeriod)));
+    $$('[data-finance-profile-open]').forEach(b=>b.addEventListener('click',()=>openPlayerDetail(b.dataset.financeProfileOpen)));
+    $$('[data-finance-player]').forEach(b=>b.addEventListener('click',()=>openFinanceCellEditor_(b.dataset.financePlayer,b.dataset.financeType,b.dataset.financePeriod)));
     $('#financeCompetitionFiltersToggle')?.addEventListener('click',()=>{state.financeCompetitionFiltersOpen=!state.financeCompetitionFiltersOpen;renderFinance()});
     $('#financePassFiltersToggle')?.addEventListener('click',()=>{state.financePassFiltersOpen=!state.financePassFiltersOpen;renderFinance()});
     $('#financeCompetitionSearch')?.addEventListener('input',e=>{state.financeCompetitionSearch=e.target.value;renderFinance()});
