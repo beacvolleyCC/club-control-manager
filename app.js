@@ -4320,15 +4320,65 @@ async function ccMassAthleteHistoryLoad_(id){
     const current=text(p.avatarId||p.avatar_id);
     return `<div class="avatar-editor-head"><div>${avatarHtml(p,'large')}<div><b>Player avatar</b><small>Ugyanaz a canonical avatar_id és sprite, mint a Playerben. Üres választás = monogram.</small></div></div></div><div class="avatar-picker" role="radiogroup" aria-label="Avatar választás"><button class="avatar-choice ${current?'':'selected'}" type="button" data-avatar-id=""><span class="cc-avatar large monogram">${esc(initials(p.name||p.displayName||''))}</span><small>Monogram</small></button>${PLAYER_AVATAR_IDS.map(id=>{const taken=(state.players||[]).some(other=>text(other.playerId)!==text(p.playerId)&&text(other.teamId||other.team_id)===text(p.teamId||p.team_id)&&text(other.avatarId||other.avatar_id)===id);return `<button class="avatar-choice ${current===id?'selected':''} ${taken?'taken':''}" type="button" data-avatar-id="${esc(id)}" ${taken?'disabled title="Foglalt ebben a csapatban"':''}>${avatarHtml({avatarId:id,name:p.name},'large')}<small>${id==='alpaca'?'Alpaka':esc(id.replace(/^extra_/,'').replaceAll('_',' '))}</small></button>`}).join('')}</div><div class="manager-player-form-actions"><button class="button primary" id="savePlayerAvatarBtn" type="button">Avatar mentése</button></div>`;
   }
+  function playerFinancePaneHtml_(p){
+    return '<div class="player-finance-panel" id="playerFinancePanel" data-player-id="'+esc(p.playerId)+'"><div class="loading-inline">A díjak a fül megnyitásakor töltődnek be.</div></div>'
+  }
+  function playerFinanceStatusHtml_(fee,type,period){
+    const raw=text(fee?.status),label=!fee?'Nincs adat':raw==='paid'?'Fizetve':raw==='prior_paid'?'Korábban fizetve':raw==='waived'?'Elengedve':raw==='due'?'Nincs fizetve':raw||'Nincs fizetve';
+    const klass=!fee?'missing':raw==='paid'||raw==='prior_paid'?'paid':raw==='waived'?'waived':'due';
+    const amt=fee?.amountHuf!=null?num(fee.amountHuf).toLocaleString('hu-HU')+' Ft':'';
+    const method=financeMethodShort_(fee?.paymentMethod);
+    return '<button type="button" class="player-fee-status '+klass+'" data-player-finance-type="'+esc(type)+'" data-player-finance-period="'+esc(period)+'" title="Az adott tétel naplója"><b>'+esc(label)+'</b>'+(amt||method?'<small>'+esc([amt,method].filter(Boolean).join(' · '))+'</small>':'')+'</button>';
+  }
+  async function loadPlayerFinancePane_(p){
+    if(!canAction('competition.fees','view'))return;
+    const host=$('#playerFinancePanel'),playerId=text(p.playerId);
+    if(!host||text(host.dataset.playerId)!==playerId||host.dataset.loading==='1'||host.dataset.loaded==='1')return;
+    host.dataset.loading='1';
+    host.innerHTML='<div class="loading-inline">Aktuális díjak és módosítások betöltése…</div>';
+    try{
+      // This RPC already enforces the Manager finance-view permission; no automatic reconciliation or data writes.
+      const matrix=await rpc('cc_manager_finance_matrix_v1',{p_team_id:null,p_season:cfg.DEFAULT_SEASON});
+      if(!host.isConnected||text(host.dataset.playerId)!==playerId||state.selectedPlayer!==playerId)return;
+      if(!matrix||!Array.isArray(matrix.players)||!Array.isArray(matrix.fees)||!Array.isArray(matrix.meta))throw Error('Érvénytelen pénzügyi adatválasz');
+      const ownRows=[...(matrix.fees||[]),...(matrix.meta||[])].filter(r=>text(r.playerId)===playerId);
+      const hasPlayer=(matrix.players||[]).some(r=>text(r.playerId)===playerId);
+      const months=financeMonths_();
+      const license=financeEffective_(playerId,'permission_fee','',matrix);
+      const monthRows=months.map(m=>'<tr><th>'+esc(m)+'</th><td>'+playerFinanceStatusHtml_(financeEffective_(playerId,'beac_pass',m,matrix),'beac_pass',m)+'</td><td>'+playerFinanceStatusHtml_(financeEffective_(playerId,'coach_fee',m,matrix),'coach_fee',m)+'</td></tr>').join('');
+      host.innerHTML='<div class="player-finance-intro"><b>'+esc(cfg.DEFAULT_SEASON)+' – aktuális díjak</b><button type="button" class="button quiet small" id="playerFinanceReload">Frissítés</button></div>'+
+        (!hasPlayer&&!ownRows.length?'<p class="finance-history-meta">Ehhez a játékoshoz nincs díjadat az aktuális szezonban.</p>':'')+
+        '<div class="player-finance-license"><b>Versenyengedély</b>'+playerFinanceStatusHtml_(license,'permission_fee','')+'</div>'+
+        '<div class="player-finance-table-scroll"><table class="player-finance-table"><thead><tr><th>Hónap</th><th>Bérlet / tagdíj</th><th>Edzői díj</th></tr></thead><tbody>'+monthRows+'</tbody></table></div>'+
+        '<section class="player-finance-history"><div class="player-finance-history-head"><h4>Díjak módosítási naplója</h4><button type="button" class="button quiet small" id="playerFinanceAllChanges">Teljes előzmény</button></div><div class="finance-history-host" id="playerFinanceTimeline"></div></section>';
+      host.dataset.loaded='1';
+      host.querySelector('#playerFinanceReload')?.addEventListener('click',()=>{host.dataset.loaded='0';void loadPlayerFinancePane_(p)});
+      const historyHost=host.querySelector('#playerFinanceTimeline');
+      host.querySelector('#playerFinanceAllChanges')?.addEventListener('click',()=>{
+        host.querySelectorAll('.player-fee-status').forEach(b=>b.classList.remove('selected'));
+        void financeHistoryLoad_(historyHost,{playerId,feeType:null,periodKey:null,offset:0});
+      });
+      host.querySelectorAll('.player-fee-status').forEach(button=>button.addEventListener('click',()=>{
+        host.querySelectorAll('.player-fee-status').forEach(b=>b.classList.toggle('selected',b===button));
+        void financeHistoryLoad_(historyHost,{playerId,feeType:button.dataset.playerFinanceType,periodKey:button.dataset.playerFinancePeriod,offset:0});
+      }));
+      void financeHistoryLoad_(historyHost,{playerId,feeType:null,periodKey:null,offset:0});
+    }catch(error){
+      if(host.isConnected&&text(host.dataset.playerId)===playerId)host.innerHTML='<div class="inline-error">A díjak betöltése sikertelen: '+esc(error?.message||'Ismeretlen hiba')+'</div>';
+    }finally{
+      if(host.isConnected&&text(host.dataset.playerId)===playerId)host.dataset.loading='0';
+    }
+  }
   function playerDetailCarousel_(p){
     const editable=canAnyAction('competition.players','edit');
     const panes=[['overview','Áttekintés',playerOverviewHtml_(p)]];
+    if(canAction('competition.fees','view'))panes.push(['fees','Díjak',playerFinancePaneHtml_(p)]);
     if(editable){panes.push(['edit','Szerkesztés',playerEditHtml_(p)],['transfer','Csapatváltás',playerTransferHtml_(p)],['avatar','Avatar',playerAvatarHtml_(p)])}
     return `<div class="player-detail-tabs">${panes.map((x,i)=>`<button class="${i===0?'active':''}" type="button" data-player-carousel-tab="${x[0]}">${x[1]}</button>`).join('')}</div><div class="player-detail-carousel" id="playerDetailCarousel">${panes.map(x=>`<section class="player-detail-pane" data-player-pane="${x[0]}">${x[2]}</section>`).join('')}</div>`;
   }
   function bindPlayerDetail_(p){
     const carousel=$('#playerDetailCarousel'),tabs=$$('[data-player-carousel-tab]');
-    const activate=name=>{tabs.forEach(b=>b.classList.toggle('active',b.dataset.playerCarouselTab===name))};
+    const activate=name=>{tabs.forEach(b=>b.classList.toggle('active',b.dataset.playerCarouselTab===name));if(name==='fees')void loadPlayerFinancePane_(p)};
     tabs.forEach(b=>b.addEventListener('click',()=>{const pane=$(`[data-player-pane="${b.dataset.playerCarouselTab}"]`);if(pane&&carousel)carousel.scrollTo({left:pane.offsetLeft,behavior:'smooth'});activate(b.dataset.playerCarouselTab)}));
     $$('[data-player-jump]').forEach(b=>b.addEventListener('click',()=>{const pane=$(`[data-player-pane="${b.dataset.playerJump}"]`);if(pane&&carousel)carousel.scrollTo({left:pane.offsetLeft,behavior:'smooth'});activate(b.dataset.playerJump)}));
     let scrollTimer;carousel?.addEventListener('scroll',()=>{clearTimeout(scrollTimer);scrollTimer=setTimeout(()=>{const panes=$$('.player-detail-pane');if(!panes.length)return;let best=panes[0],dist=Infinity;panes.forEach(x=>{const d=Math.abs(x.offsetLeft-(carousel.scrollLeft||0));if(d<dist){dist=d;best=x}});activate(best.dataset.playerPane)},90)},{passive:true});
