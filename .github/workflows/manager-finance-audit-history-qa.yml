@@ -1,0 +1,28 @@
+name: Manager finance audit history QA
+on:
+  pull_request:
+    paths:
+      - app.js
+      - index.html
+      - styles.css
+      - sw.js
+      - sql/20261203_finance_audit_page_v1.sql
+      - tests/manager-finance-audit-history.test.cjs
+      - .github/workflows/manager-finance-audit-history-qa.yml
+  push:
+    branches: [main]
+    paths:
+      - app.js
+      - index.html
+      - styles.css
+      - sw.js
+      - sql/20261203_finance_audit_page_v1.sql
+      - tests/manager-finance-audit-history.test.cjs
+      - .github/workflows/manager-finance-audit-history-qa.yml
+jobs:
+  audit-history:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate finance audit paging and ACL
+        run: node tests/manager-finance-audit-history.test.cjs
