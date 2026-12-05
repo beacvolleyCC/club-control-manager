@@ -1,0 +1,28 @@
+name: Manager finance player history QA
+on:
+  pull_request:
+    paths:
+      - app.js
+      - index.html
+      - styles.css
+      - sw.js
+      - sql/20261203_finance_audit_search_v1.sql
+      - tests/manager-finance-player-history-20261203.test.cjs
+      - .github/workflows/manager-finance-player-history-qa.yml
+  push:
+    branches: [main]
+    paths:
+      - app.js
+      - index.html
+      - styles.css
+      - sw.js
+      - sql/20261203_finance_audit_search_v1.sql
+      - tests/manager-finance-player-history-20261203.test.cjs
+      - .github/workflows/manager-finance-player-history-qa.yml
+jobs:
+  security-and-ui:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate finance e-mail search and Player Fees history
+        run: node tests/manager-finance-player-history-20261203.test.cjs

@@ -11,7 +11,7 @@ const sw=fs.readFileSync(path.join(root,'sw.js'),'utf8');
 const sql=fs.readFileSync(path.join(root,'sql/20261203_finance_audit_page_v1.sql'),'utf8');
 new vm.Script(app);
 new vm.Script(sw);
-assert.match(app,/rpc\('cc_manager_finance_audit_page_v1'/);
+assert.match(app,/rpc\('cc_manager_finance_audit_(page|search)_v1'/);
 assert.match(app,/p_offset:state\.financeAuditOffset/);
 assert.match(app,/p_month:state\.financeAuditMonth\|\|null/);
 assert.match(app,/financeAuditPageSize:100/);
@@ -21,9 +21,9 @@ for(const id of ['financeAuditMonth','financeAuditAllMonths','financeAuditPrev',
 }
 assert.match(css,/\.finance-audit-toolbar\{/);
 assert.match(css,/\.finance-audit-pagination\{/);
-assert.ok(html.includes('app.js?v=20261203-finance-audit-v1'));
-assert.ok(html.includes('styles.css?v=20261203-finance-audit-v1'));
-assert.ok(sw.includes("CACHE='cc-manager-20261203-finance-audit-v1'"));
+assert.match(html,/app\.js\?v=20261203-(finance-audit-v1|player-fee-history-v2)/);
+assert.match(html,/styles\.css\?v=20261203-(finance-audit-v1|player-fee-history-v2)/);
+assert.match(sw,/CACHE='cc-manager-20261203-(finance-audit-v1|player-fee-history-v2)'/);
 assert.match(sql,/cc_manager_finance_audit_page_v1/);
 assert.match(sql,/auth\.uid\(\) is null/);
 assert.match(sql,/private\.cc_manager_can_v1\('competition\.fees','view',null\)/);
