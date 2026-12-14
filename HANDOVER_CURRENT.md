@@ -1,3 +1,9 @@
+## 2026-12-14 – Lila Középhaladó - Haladó opció visszaállítása
+
+- A Manager Szint választó immár öt edzésszintet tartalmaz: Kezdő, Kezdő - Középhaladó (barna), Középhaladó, Középhaladó - Haladó (lila `#8856CD`), Haladó. Mentett lila szintváltozatok kötőjellel, nagykötőjellel vagy szóközzel felismerhetők; a tiszta Középhaladó nem tévesztendő össze a vegyes szinttel. Új edzés színválasztója a kezdeti szint színét mutatja.
+- LIVE read-only aggregált ellenőrzés: négy meglévő vegyes középhaladó–haladó esemény két címkeformával. A választó az adatbázisban már használt `KÖZÉPHALADÓ–HALADÓ` értéket menti. Sem eseményadat, sem jogosultság nem módosult.
+- Cache: `20261214-mass-mixed-level-v2`. Forrásellenőrzés megtörtént; LIVE deploy és bejelentkezett mentési teszt nem igazolt.
+
 ## 2026-12-14 – Tömegsport edzéstípus: Kezdő - Középhaladó
 
 - Manager edzésszerkesztő Szint listájába új `KEZDŐ - KÖZÉPHALADÓ` opció, barna `#8B5E3C` alapértelmezett szín, szintváltáskor automatikus színfrissítés. Az összetett szint normalizálása és színezése megelőzi az önálló szintek felismerését; szerkesztésnél a mentett szín megmarad, ha a szintet nem módosítják. Az egyedi színválasztás továbbra is lehetséges.
