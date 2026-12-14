@@ -1,3 +1,9 @@
+## 2026-12-14 – Tömegsport edzéstípus: Kezdő - Középhaladó
+
+- Manager edzésszerkesztő Szint listájába új `KEZDŐ - KÖZÉPHALADÓ` opció, barna `#8B5E3C` alapértelmezett szín, szintváltáskor automatikus színfrissítés. Az összetett szint normalizálása és színezése megelőzi az önálló szintek felismerését; szerkesztésnél a mentett szín megmarad, ha a szintet nem módosítják. Az egyedi színválasztás továbbra is lehetséges.
+- LIVE adatbázis read-only ellenőrzés: a `mass_events` táblán nincs szint- vagy színkorlátozó CHECK; az esemény mentő RPC-k szöveges szintet és színt kezelnek. DB-adat, séma, jelentkezési jogosultság és Player kód nem módosult. Nem jött létre tényleges edzés.
+- PWA cache token `20261214-mass-mixed-level-v1`. Célzott forrásellenőrzés: egy új opció, barna fallback, szintváltás eseménykezelő, normalizálás és cache token. Valós mentés, bejelentkezett E2E, Player/jelentkezési kompatibilitás és LIVE publikálás még ellenőrizendő. Actions-keret kímélése: egy összevont commit, külön CI-futtatás nélkül.
+
 ## 2026-12-05 – Manager pénzügyi e-mail keresés, díjtétel-előzmények és játékosprofil Díjak (PR #113)
 
 - A [PR #113](https://github.com/beacvolleyCC/club-control-manager/pull/113) 13/13 PR workflow sikeres; squash merge `f6b951f147eb998aec88101d9cb0cf10575015d1`. Új PWA cache token `20261203-player-fee-history-v2`.
