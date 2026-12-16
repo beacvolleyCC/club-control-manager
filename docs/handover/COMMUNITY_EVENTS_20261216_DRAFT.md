@@ -21,3 +21,8 @@ Payload: communityEvent = null (regular event) or {policy: CURRENT_MONTH|PASS_SI
 6. Only after coordinated release and public E2E should the Manager choice become LIVE. No separate SPORT7 page.
 
 LIVE read-only aggregate previously verified: 394 eligible purchase rows, 166 normalized emails for 2026-09-01 onward (all pass groups).
+
+## 2026-12-16 – LIVE részkiadás előkészítése
+
+- Közösségi esemény Manager szerkesztő, három szabály, mentés/visszaolvasás, publikus lista adatkontraktus, közvetlen foglalás/várólista és elfogadás DB ellenőrzés. A publikus regisztráció szerveroldalon zárva marad közösségi eseményeknél, amíg az éles publikus router nem igazolt. Normál események feltételei nem változnak. Az éles SQL alkalmazását és Pages kiadását külön vissza kell igazolni. Az előző TEST helper 8/8; teljes integráció és élő UI E2E nincs igazolva. Visszaállítás: sql/rollback_community_events_live_backend.sql (a közösségi eseményadatok megtartásával, külön ellenőrzéssel).
+

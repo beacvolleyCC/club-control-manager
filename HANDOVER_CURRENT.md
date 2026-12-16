@@ -1,3 +1,7 @@
+## 2026-12-16 – LIVE részkiadás előkészítése
+
+- Közösségi esemény Manager szerkesztő, három szabály, mentés/visszaolvasás, publikus lista adatkontraktus, közvetlen foglalás/várólista és elfogadás DB ellenőrzés. A publikus regisztráció szerveroldalon zárva marad közösségi eseményeknél, amíg az éles publikus router nem igazolt. Normál események feltételei nem változnak. Az éles SQL alkalmazását és Pages kiadását külön vissza kell igazolni. Az előző TEST helper 8/8; teljes integráció és élő UI E2E nincs igazolva. Visszaállítás: sql/rollback_community_events_live_backend.sql (a közösségi eseményadatok megtartásával, külön ellenőrzéssel).
+
 ## 2026-12-16 – Közösségi események, általánosított draft (NEM LIVE)
 
 - Jóváhagyott irány: a normál edzéslistában Közösségi esemény, szabad név, szín, három jelentkezési feltétel, szerkeszthető félévkezdő dátum. Manager UI draft: feltételes mezők, validáció, cache token `20261216-community-event-draft-v2`. A korábbi fix évzáró SQL tervet felváltja a generikus adatkontraktus.
