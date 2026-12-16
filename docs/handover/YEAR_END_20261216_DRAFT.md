@@ -1,16 +1,2 @@
-# DRAFT — Évzáró közös ünneplés, 2026
-Not deployed. No LIVE data or schema changes. The UI option is deliberately on this draft branch only.
-Eligibility: same workbook, matching email and any genuine pass number purchased from 2026-09-01 00:00 Europe/Budapest to now/event start inclusive; all pass groups, including competition, are accepted. No December pass or training-level match required. Keep ordinary monthly checks, booking bans, duplicate checks, capacity and time gates unchanged. Public form continues to require a real pass number; first-training/guest sentinels do not qualify. Only the exact Manager-selected level "ÉVZÁRÓ KÖZÖS ÜNNEPLÉS" on a December 2026 mass event activates this rule; no recurring event. Public display text: "Évzáró közös ünneplés — Jelentkezhet bárki, aki 2026. szeptember 1. óta legalább egyszer vásárolt bérletet." EN: "End-of-semester celebration — open to anyone who has purchased at least one pass since 1 September 2026."
-## Public Apps Script integration — required, NOT deployed
-The available archived 2026-11-02 router has separate pass and level checks, and handles booking + waitlist. Compare to the actual live source before editing; do not overwrite it with an archived copy.
-Add helper (server-fetched event only):
-```js
-function ccPublicYearEnd2026_(event) {
-  return !!event && String(event.level || '').trim().toUpperCase() === 'ÉVZÁRÓ KÖZÖS ÜNNEPLÉS'
-    && /^2026-12-\d{2}$/.test(String(event.eventDate || ''))
-    && String(event.sessionType || '').trim().toUpperCase() === 'TÖMEGSPORT';
-}
-```
-In ccPublicB4157PassCheck_, after mode normalization and before the SPORT7/first-training sentinel returns, for a verified year-end event return ccPublicB43BPassCheck_(normalizedPass, email, trainingId) directly. Do not route through monthly grace/override logic. In ccPublicB41CheckTrainingLevelEligibility_, before first-training bypass, if ccPublicYearEnd2026_(ccPublicB41GetEvent_(trainingId)) then call canonical pass check and allow ONLY status ÉRVÉNYES and reason SEMESTER_PASS_2026; no coach level override. Do not bypass identity or authentication. Map the YEAR_END_SEMESTER_PASS_REQUIRED error to the public eligibility message. Update the public event card and selection/submit prechecks to retain the special level and show the eligibility text in HU/EN; do not let unknown-level filtering hide it. Confirm the full current waitlist acceptance, batch, and public registration paths and Manager status display before any deploy. Existing functions in the SQL draft enforce direct booking and waitlist entry at DB level but the full path audit remains pending.
-## QA and release gate
-LIVE read-only aggregate: 394 pass rows, 166 unique normalized e-mails since Sep 1 (all groups), no missing dates, email or pass numbers in the relevant rows. TEST has only 2 pass rows and lacks the four LIVE functions; do not overwrite it with LIVE data or call this tested. Create isolated synthetic fixtures: Sep-only, Oct-only, Nov-only, Dec-only, competition, half-month, mismatched email, no pass, sentinel, Aug31, future purchase, normal monthly event unchanged, wrong level on regular event, full event/waitlist/accept/cancel, duplicate, scope/date mismatch. Verify Manager and public UI, exact grants and rollback. Backup function definitions before SQL changes. Deploy coordinated backend and public router, then Manager option only after tests. No actual celebration event created, no actual time/capacity selected.
+# Superseded draft
+See [COMMUNITY_EVENTS_20261216_DRAFT.md](COMMUNITY_EVENTS_20261216_DRAFT.md). Do not deploy the previous fixed year-end rule.

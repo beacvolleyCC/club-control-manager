@@ -1,7 +1,7 @@
-## 2026-12-16 – Évzáró féléves bérlet kivétel (DRAFT, NEM LIVE)
+## 2026-12-16 – Közösségi események, általánosított draft (NEM LIVE)
 
-- Kérés: 2026.09.01. óta legalább egyszer bérletet vásárló jelentkezhessen a külön évzáró eseményre, aktuális havi és szintkorlát nélkül. Versenyzői bérlet is számít. LIVE read-only aggregátum: 394 bérlet, 166 külön e-mail.
-- Draft Manager Szint opció + célzott SQL, rollback, Apps Script integrációs terv: `docs/handover/YEAR_END_20261216_DRAFT.md`. A normál edzéslogika változatlan. Az Apps Script éles forrása és deploy nem elérhető a jelen eszközökből; teljes backend+UI QA és várólista elfogadás ellenőrzés hiányzik. TEST csak 2 bérlet és hiányzó LIVE RPC-k, ezért nem teljes körű tesztkörnyezet. A draft ágat ne merge-eld az integráció és teszt előtt. LIVE DB és eseményadatok nem változtak; esemény nem jött létre.
+- Jóváhagyott irány: a normál edzéslistában Közösségi esemény, szabad név, szín, három jelentkezési feltétel, szerkeszthető félévkezdő dátum. Manager UI draft: feltételes mezők, validáció, cache token `20261216-community-event-draft-v2`. A korábbi fix évzáró SQL tervet felváltja a generikus adatkontraktus.
+- Részletes adatkontraktus és release gate: `docs/handover/COMMUNITY_EVENTS_20261216_DRAFT.md`. Szerveroldali perzisztencia, teljes pass/skill/waitlist/OPEN szabály, Manager státuszjelzés, Apps Script és publikus UI integráció még nyitott. A LIVE Apps Script szerkesztési hozzáférés hiányzik. Nincs élesítés, adatbázis-változás, esemény vagy igazolt E2E. A draft ágat nem szabad önmagában merge-elni.
 
 ## 2026-12-14 – Lila Középhaladó - Haladó opció visszaállítása
 
