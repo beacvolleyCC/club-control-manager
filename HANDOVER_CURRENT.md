@@ -1,3 +1,7 @@
+## 2026-12-16 – Közösségi esemény: nyilvános jelentkezés kiadása
+
+- A felhasználó kérésére az új közösségi események normál publikus edzésként kerülnek létrehozásra, külön oldal és vizuális módosítás nélkül. A Manager felületi zárás és a szerver kényszerített zárása megszűnik az új eseményeknél. Korábbi események és a normál edzéslogika változatlan. A féléves feltételnél az e-mailes bérletkeresés is eseményspecifikusan a megadott kezdődátum utáni vásárlásból választ; az eredeti hónap megmarad. Mentési és bérletellenőrző RPC-jogosultságok nem változnak. A nyilvános böngészős tesztet a felhasználó végzi; a telepített publikus router külön szintellenőrzése és OPEN form viselkedése továbbra sem igazolt. Nem jött létre esemény. Migráció és visszaigazolás az alábbi kiadási körben. Rollback: `sql/rollback_community_events_public_enable.sql`.
+
 ## 2026-12-16 – Közösségi esemény: LIVE adatbázis telepítve, online jelentkezés zárva
 
 - Supabase LIVE migráció `cc_community_events_guarded_live_20261216`: sikeres. 11 módosított függvény + privát történeti bérletellenőrző segédfüggvény visszaolvasva. Anon és authenticated közvetlen helper EXECUTE tiltva, Manager mentési RPC jogosultság változatlan. Éles adatdarabszám előtte/utána: 108 esemény, 507 bérlet, 1603 jelentkezés, 0 közösségi esemény. Tényleges bérletadatok olvasásos ellenőrzése: 394 jogosult bérlet, 166 külön e-mail 2026.09.01-től. Korábbi izolált helper QA 8/8. Külön TEST környezet a felhasználó kérésére ebben a körben kihagyva.
