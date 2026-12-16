@@ -1,3 +1,8 @@
+## 2026-12-16 – Közösségi esemény: LIVE adatbázis telepítve, online jelentkezés zárva
+
+- Supabase LIVE migráció `cc_community_events_guarded_live_20261216`: sikeres. 11 módosított függvény + privát történeti bérletellenőrző segédfüggvény visszaolvasva. Anon és authenticated közvetlen helper EXECUTE tiltva, Manager mentési RPC jogosultság változatlan. Éles adatdarabszám előtte/utána: 108 esemény, 507 bérlet, 1603 jelentkezés, 0 közösségi esemény. Tényleges bérletadatok olvasásos ellenőrzése: 394 jogosult bérlet, 166 külön e-mail 2026.09.01-től. Korábbi izolált helper QA 8/8. Külön TEST környezet a felhasználó kérésére ebben a körben kihagyva.
+- Manager felület főági kiadásra: három feltétel, név, szín, dátum, normál edzéslimit 40 változatlan, közösségi eseménynél max 200, ismétlés tiltva. Új közösségi esemény menthető belső eseményként; a publikus jelentkezést a szerver zárva tartja. Nem jött létre tényleges évzáró esemény. A publikus Worker/Apps Script útvonal nem igazolt, nyilvános E2E és Pages deploy visszaigazolása hiányzik. A közösségi esemény éles online publikálása nem kész. A rollback az előző függvénydefiníciókat tartalmazza; mentett közösségi esemény esetén külön ellenőrzés szükséges.
+
 # DRAFT — Reusable community events (2026-12-16)
 
 **NOT LIVE, NOT READY TO DEPLOY.** Supersedes the previous hard-coded December/ÉVZÁRÓ rule. No public sign-up or database changes have been applied. Do not merge the UI alone: the old save RPC would silently ignore the new policy.
