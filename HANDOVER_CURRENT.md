@@ -1,3 +1,7 @@
+## 2026-12-16 – Egyszeri évzáró pályaütközés kivétel
+
+- Jóváhagyott kivétel: 2026.12.18., 3. pálya, meglévő `20261218-EDZ-01` (18:30–20:00) és egyetlen, szeptember 1-től bérletes közösségi esemény, 18:30–22:00 időablakon belül. Kizárólag tiszta pályaütközés elengedése; csapatütközés, más esemény, más nap/pálya és második közösségi esemény nincs feloldva. Nincs eseményadat-módosítás vagy általános konfliktuskikapcsolás. Migráció: `sql/year_end_one_off_court_overlap_20261218.sql`; rollback: `sql/rollback_year_end_one_off_court_overlap_20261218.sql`. LIVE alkalmazás és célzott visszaellenőrzés szükséges.
+
 ## 2026-12-16 – Közösségi esemény: nyilvános jelentkezés kiadása
 
 - A felhasználó kérésére az új közösségi események normál publikus edzésként kerülnek létrehozásra, külön oldal és vizuális módosítás nélkül. A Manager felületi zárás és a szerver kényszerített zárása megszűnik az új eseményeknél. Korábbi események és a normál edzéslogika változatlan. A féléves feltételnél az e-mailes bérletkeresés is eseményspecifikusan a megadott kezdődátum utáni vásárlásból választ; az eredeti hónap megmarad. Mentési és bérletellenőrző RPC-jogosultságok nem változnak. A nyilvános böngészős tesztet a felhasználó végzi; a telepített publikus router külön szintellenőrzése és OPEN form viselkedése továbbra sem igazolt. Nem jött létre esemény. Migráció és visszaigazolás az alábbi kiadási körben. Rollback: `sql/rollback_community_events_public_enable.sql`.
